@@ -5,7 +5,7 @@ extends PanelBase
 signal secuencia_aceptada
 
 var _pantalla: Control
-const ERROR := "GLIFO INCORRECTO · SECUENCIA REINICIADA · BLOQUEADO (%d)"
+const ERROR := Textos.TERMINAL_GLIFO_INCORRECTO_SECUENCIA_REINICIADA_BLOQUEADO
 
 var _valores := [-1, -1, -1, -1, -1]   # índice en Glifos.PALETA elegido en cada casilla (-1 = casilla vacía)
 var _vistas: Array[VistaGlifo] = []
@@ -16,7 +16,7 @@ var _mensaje: Label
 static func crear() -> PanelTerminalLab:
 	var p := PanelTerminalLab.new()
 	p.es_ordenador = true
-	p.titulo = "Terminal · Laboratorio"
+	p.titulo = Textos.TERMINAL_TERMINAL_LABORATORIO
 	return p
 
 
@@ -65,8 +65,8 @@ func _boton(t: String, pos: Vector2, tam: Vector2, accion: Callable) -> Button:
 
 func _menu() -> void:
 	_limpiar()
-	_texto("CORMANT MEDICAL SYSTEMS · TERMINAL L-04", Vector2(40, 30), Vector2(800, 40), 24)
-	_texto("ACCESO: TECNICO_N01", Vector2(40, 70))
+	_texto(Textos.TERMINAL_CORMANT_MEDICAL_SYSTEMS_TERMINAL_L, Vector2(40, 30), Vector2(800, 40), 24)
+	_texto(Textos.TERMINAL_ACCESO_TECNICO_N01, Vector2(40, 70))
 	_boton("EXPEDIENTES", Vector2(40, 160), Vector2(260, 60), _expedientes)
 	_boton("ARCHIVOS", Vector2(40, 240), Vector2(260, 60), _archivos)
 
@@ -79,8 +79,8 @@ func _expedientes() -> void:
 
 func _archivos() -> void:
 	_limpiar()
-	_texto("ARCHIVOS · SECUENCIA DE ACCESO", Vector2(40, 20), Vector2(800, 40), 24)
-	_texto("Cada glifo se solicita, se busca por el edificio y se confirma, de izquierda a derecha.", Vector2(40, 58), Vector2(800, 30), 15)
+	_texto(Textos.TERMINAL_ARCHIVOS_SECUENCIA_DE_ACCESO, Vector2(40, 20), Vector2(800, 40), 24)
+	_texto(Textos.TERMINAL_CADA_GLIFO_SE_SOLICITA_SE, Vector2(40, 58), Vector2(800, 30), 15)
 	var x := 30.0
 	for i in EstadoJuego.NUM_GLIFOS:
 		var id: String = EstadoJuego.ORDEN_FRAGMENTOS[i]
@@ -110,17 +110,17 @@ func _archivos() -> void:
 		var der := _boton("▶", Vector2(x + 79, 290), Vector2(66, 36), func(): _cambiar(i, 1))
 		izq.disabled = not activo
 		der.disabled = not activo
-		var texto_boton := "BLOQUEADO"
+		var texto_boton := Textos.TERMINAL_BLOQUEADO
 		if hecho:
-			texto_boton = "✓ CONFIRMADO"
+			texto_boton = Textos.TERMINAL_CONFIRMADO
 		elif activo:
-			texto_boton = "CONFIRMAR"
+			texto_boton = Textos.TERMINAL_CONFIRMAR
 		elif en_espera:
-			texto_boton = "EN ESPERA"
+			texto_boton = Textos.TERMINAL_EN_ESPERA
 		elif i == EstadoJuego.solicitados and EstadoJuego.puede_solicitar():
-			texto_boton = "SOLICITAR"
+			texto_boton = Textos.TERMINAL_SOLICITAR
 		var b := _boton(texto_boton, Vector2(x + 5, 335), Vector2(140, 46), func(): _pulsar(i))
-		b.disabled = texto_boton in ["BLOQUEADO", "✓ CONFIRMADO", "EN ESPERA"] or (activo and _valores[i] < 0)
+		b.disabled = texto_boton in [Textos.TERMINAL_BLOQUEADO, Textos.TERMINAL_CONFIRMADO, Textos.TERMINAL_EN_ESPERA] or (activo and _valores[i] < 0)
 		x += 170.0
 	_mensaje = _texto("", Vector2(40, 392), Vector2(800, 60), 18)
 	_boton("Volver", Vector2(40, 470), Vector2(160, 50), _menu)
@@ -132,14 +132,14 @@ func _actualizar_mensaje() -> void:
 		return
 	if Director.terminal_lab_ocupado():
 		_mensaje.text = ERROR % int(ceil(Director.bloqueo_lab))
-	elif _mensaje.text.begins_with("GLIFO INCORRECTO"):
+	elif _mensaje.text.begins_with(Textos.TERMINAL_GLIFO_INCORRECTO):
 		_mensaje.text = ""
 
 
 func _process(_delta: float) -> void:
 	if _mensaje != null and is_instance_valid(_mensaje) and Director.terminal_lab_ocupado():
 		_actualizar_mensaje()
-	elif _mensaje != null and is_instance_valid(_mensaje) and _mensaje.text.begins_with("GLIFO INCORRECTO"):
+	elif _mensaje != null and is_instance_valid(_mensaje) and _mensaje.text.begins_with(Textos.TERMINAL_GLIFO_INCORRECTO):
 		_archivos()
 
 
@@ -160,7 +160,7 @@ func _pulsar(i: int) -> void:
 			var id: String = EstadoJuego.ORDEN_FRAGMENTOS[i]
 			Interfaz.mensaje(Textos.PISTA_SOLICITUD[id], 6.0)
 			_archivos()
-			_mensaje.text = "GLIFO SOLICITADO · " + Textos.PISTA_SOLICITUD[id]
+			_mensaje.text = Textos.TERMINAL_GLIFO_SOLICITADO + Textos.PISTA_SOLICITUD[id]
 		return
 	if _valores[i] < 0:
 		return
@@ -169,16 +169,16 @@ func _pulsar(i: int) -> void:
 		var historia := Glifos.historia(EstadoJuego.glifos[i])
 		if EstadoJuego.glifos_completos():
 			_archivos()
-			_mensaje.text = "ACCESO CONCEDIDO\n" + historia
+			_mensaje.text = Textos.TERMINAL_ACCESO_CONCEDIDO + historia
 			await get_tree().create_timer(2.2).timeout
 			secuencia_aceptada.emit()
 			cerrar()
 		else:
 			_archivos()
-			_mensaje.text = "GLIFO CONFIRMADO\n" + historia
+			_mensaje.text = Textos.TERMINAL_GLIFO_CONFIRMADO + historia
 	else:
 		Director.glifo_erroneo(i)
 		_archivos()
 		_mensaje.text = ERROR % int(ceil(Director.bloqueo_lab))
 		if i == EstadoJuego.ORDEN_FRAGMENTOS.find("pitidos"):
-			_mensaje.text += "\nLA SEÑAL HA CAMBIADO."
+			_mensaje.text += Textos.TERMINAL_LA_SENAL_HA_CAMBIADO

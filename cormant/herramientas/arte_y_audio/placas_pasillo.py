@@ -6,9 +6,8 @@ Tres versiones, todas sobre la misma imagen de partida:
   - macabra con frase (la frase se escribe palabra a palabra en las placas, de izquierda a derecha: Vigilancia, puerta pequeña, puerta del fondo, Laboratorio):
       `pasillo_macabro_haces`  SABES · LO · QUE · HACES   (modo 1, mancha con compatibilidad >= 80 % tras una muerte)  + «aquí» en el cuadro
       `pasillo_macabro_quieres` NO · HACES · LO · QUE     (modo 2, misma condición)                                    + «quieres» en el cuadro
-      `pasillo_macabro_m3_eres` NO · ERES · QUIEN · CREES (modo 3, primera anomalía)                                   + «ser» en el cuadro
-      `pasillo_macabro_m3`      SABES · LO · QUE · PASÓ   (modo 3, al solicitar el 3.er glifo)
-      `pasillo_macabro_m3_previo` carteles normales sobre la base macabra (modo 3, antes de cualquier frase)
+      `pasillo_macabro_m3_eres` NO · ERES · QUIEN · CREES (modo 3, al solicitar el 3.er glifo)                         + «ser» en el cuadro
+      `pasillo_macabro_m3_previo` las cuatro placas rasguñadas, ilegibles (modo 3, hasta el 3.er glifo)
 
 Las placas se editan en el espacio de una placa «plana» (lienzo CW x CH) y se pasan a la imagen con la perspectiva de cada una,
 así los rasguños y las letras siguen la inclinación del cartel. Los cuadriláteros (TL, TR, BR, BL) son el interior de cada placa, dentro
@@ -39,7 +38,6 @@ PLACAS_MACABRO = [
     ([(601, 261), (681, 261), (681, 280), (601, 280)], 4.0),
     ([(949, 134), (1030, 75), (1030, 128), (949, 172)], 2.6),
 ]
-FRASE_MODO3 = ["SABES", "LO", "QUE", "PASÓ"]   # de izquierda a derecha: Vigilancia, puerta pequeña, puerta del fondo, Laboratorio
 FRASE_HACES = ["SABES", "LO", "QUE", "HACES"]   # modo 1
 FRASE_QUIERES = ["NO", "HACES", "LO", "QUE"]    # modo 2
 FRASE_ERES = ["NO", "ERES", "QUIEN", "CREES"]   # modo 3 (a la vez se escribe «ser» en el cuadro)
@@ -188,11 +186,6 @@ def _frase(img, palabras, semilla=20):
     return img
 
 
-def macabro_modo3(img):
-    """SABES · LO · QUE · PASÓ (modo 3, tras solicitar el 3.er glifo)."""
-    return _frase(img, FRASE_MODO3, 20)
-
-
 def macabro_haces(img):
     return _frase(img, FRASE_HACES, 30)
 
@@ -206,19 +199,14 @@ def macabro_eres(img):
 
 
 def macabro_previo(img):
-    """Modo 3 antes de cualquier frase: los carteles normales (VIG · ilegible · ACCESO · LAB) sobre la base macabra, claros para que se lean."""
-    for i, ((quad, asp), txt) in enumerate(zip(PLACAS_MACABRO, TEXTOS_NORMAL)):
-        if txt is None:
-            img = ilegible(img, quad, asp, semilla=4, fuerza=0.35, texto="HAB-02", opacidad=1.0)
-        else:
-            img = escribir(img, quad, asp, txt, brillo=3.2)
-    return img
+    """Modo 3 antes del 3.er glifo: las cuatro placas rasguñadas, ilegibles (igual que el pasillo macabro)."""
+    return macabro(img)
 
 
 if __name__ == "__main__":
     dest = os.path.join(AQUI, "..", "..", "assets", "fondos")
     base = cv2.imread(os.path.join(AQUI, "base", "pasillo_macabro_base.png"))
-    for nombre, f in [("pasillo_macabro", macabro), ("pasillo_macabro_m3", macabro_modo3), ("pasillo_macabro_m3_previo", macabro_previo),
+    for nombre, f in [("pasillo_macabro", macabro), ("pasillo_macabro_m3_previo", macabro_previo),
                       ("pasillo_macabro_haces", macabro_haces), ("pasillo_macabro_quieres", macabro_quieres), ("pasillo_macabro_m3_eres", macabro_eres)]:
         cv2.imwrite(os.path.join(dest, nombre + ".png"), f(base.copy()), [cv2.IMWRITE_PNG_COMPRESSION, 9])
         print("ok", nombre)

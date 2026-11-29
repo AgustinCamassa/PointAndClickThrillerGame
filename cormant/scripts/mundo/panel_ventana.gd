@@ -23,7 +23,7 @@ const AREA_GLIFO_SUELO := Rect2(190, 395, 540, 105)
 static func crear(tipo_: String) -> PanelVentana:
 	var p := PanelVentana.new()
 	p.tipo = tipo_
-	p.titulo = "Ventana · recepción" if tipo_ == "recepcion" else "Ventana · pasillo"
+	p.titulo = Textos.PANEL_VENTANA_RECEPCION if tipo_ == "recepcion" else Textos.PANEL_VENTANA_PASILLO
 	return p
 
 
@@ -52,7 +52,7 @@ func _construir() -> void:
 	if tipo == "recepcion":
 		nota.visible = false  # la imagen ya lleva el marco de la ventana
 	else:
-		nota.text = "[Pasillo secreto]"
+		nota.text = Textos.PANEL_PASILLO_SECRETO
 		_puerta_morada()
 		Director.ver_manchas_viento()
 	contenido.add_child(nota)

@@ -26,8 +26,10 @@ static func _normal(h: Dictionary) -> Dictionary:
 	return h
 
 
-## Sala a la que lleva el botón «Volver» de la barra inferior ("" = no hay vuelta atrás: inicio, habitación y pasillo alterado).
+## Sala a la que lleva el botón «Volver» de la barra inferior ("" = no hay vuelta atrás: habitación y pasillo alterado).
+## En la recepción, «Volver» es darse la vuelta hacia la puerta de entrada (recepcion_reverso); ya no hay recuadro en pantalla.
 const VOLVER_A := {
+	"recepcion": "recepcion_reverso",
 	"recepcion_reverso": "recepcion",
 	"pasillo": "recepcion",
 	"vigilancia": "pasillo",
@@ -56,126 +58,124 @@ static func obtener(id: String) -> Dictionary:
 	match id:
 		"recepcion":
 			return {
-				"nombre": "Recepción",
+				"nombre": Textos.SALA_RECEPCION,
 				"color": Color(0.16, 0.19, 0.22),
 				"musica": "ambiente_recepcion",
 				"hotspots": [
-					_h("recepcion", "letrero", "Letrero CORMANT", "texto",
-						"El letrero está sobre un cristal oscuro. Del otro lado no se ve nada.", OBJETO),
-					_h("recepcion", "puerta_pasillo", "Pasillo", "ir", "pasillo", ROJO),
-					_h("recepcion", "puerta_izq", "Puerta cerrada", "texto",
-						"Cerrada con llave. Se oye una radio al otro lado.", MARRON),
-					_h("recepcion", "puerta_der", "Puerta cerrada", "texto",
-						"Un teclado de acceso parpadea en azul junto a la puerta. Se oye un zumbido eléctrico.", MARRON),
-					_h("recepcion", "pc1", "Ordenador 1", "funcion", "pc_correo", OBJETO),
-					_h("recepcion", "pc2", "Ordenador 2", "funcion", "pc_senal", OBJETO),
-					_h("recepcion", "vuelta", "Darse la vuelta", "ir", "recepcion_reverso", VOLVER),
+					_h("recepcion", "letrero", Textos.SALA_LETRERO_CORMANT, "texto",
+						Textos.SALA_EL_LETRERO_ESTA_SOBRE_UN, OBJETO),
+					_h("recepcion", "puerta_pasillo", Textos.SALA_PASILLO, "ir", "pasillo", ROJO),
+					_h("recepcion", "puerta_izq", Textos.SALA_PUERTA_CERRADA, "texto",
+						Textos.SALA_CERRADA_CON_LLAVE_OIGO_UNA, MARRON),
+					_h("recepcion", "puerta_der", Textos.SALA_PUERTA_CERRADA, "texto",
+						Textos.SALA_UN_TECLADO_DE_ACCESO_PARPADEA, MARRON),
+					_h("recepcion", "pc1", Textos.SALA_ORDENADOR_1, "funcion", "pc_correo", OBJETO),
+					_h("recepcion", "pc2", Textos.SALA_ORDENADOR_2, "funcion", "pc_senal", OBJETO),
 				],
 			}
 		"recepcion_reverso":
 			return {
-				"nombre": "Recepción (entrada)",
+				"nombre": Textos.SALA_RECEPCION_ENTRADA,
 				"fondo": "recepcion",
 				"color": Color(0.17, 0.2, 0.21),
 				"hotspots": [
-					_h("recepcion_reverso", "puerta_entrada", "Puerta de entrada", "texto",
-						"Cerrada. No recuerdo haberla cruzado.", MARRON),
-					_normal(_h("recepcion_reverso", "libreta", "Libreta", "funcion", "ayuda_libreta", OBJETO)),
+					_h("recepcion_reverso", "puerta_entrada", Textos.SALA_PUERTA_DE_ENTRADA, "texto",
+						Textos.SALA_CERRADA_NO_RECUERDO_HABERLA_CRUZADO, MARRON),
+					_normal(_h("recepcion_reverso", "libreta", Textos.SALA_LIBRETA, "funcion", "ayuda_libreta", OBJETO)),
 				],
 			}
 		"pasillo":
 			return {
-				"nombre": "Pasillo",
+				"nombre": Textos.SALA_PASILLO,
 				"color": Color(0.14, 0.15, 0.17),
 				"musica": "ambiente_pasillo",
 				"hotspots": [
-					_h("pasillo", "puerta_bloq1", "Puerta cerrada", "texto",
-						"El cristal está empañado por el frío. Hay gotas de condensación del lado de dentro.", MARRON),
-					_h("pasillo", "puerta_vigilancia", "Vigilancia", "ir", "vigilancia", ROJO),
-					_h("pasillo", "puerta_bloq2", "Puerta cerrada", "texto",
-						"Cerrada. Junto a ella hay un rectángulo limpio en la pared, donde antes colgaba una placa.", MARRON),
-					_h("pasillo", "puerta_lab", "Laboratorio", "ir", "laboratorio", ROJO),
-					_normal(_h("pasillo", "cuadro_pasillo", "Cuadro", "funcion", "ayuda_cuadro", OBJETO)),
+					_h("pasillo", "puerta_bloq1", Textos.SALA_PUERTA_CERRADA, "texto",
+						Textos.SALA_EL_CRISTAL_ESTA_EMPANADO_POR, MARRON),
+					_h("pasillo", "puerta_vigilancia", Textos.SALA_VIGILANCIA, "ir", "vigilancia", ROJO),
+					_h("pasillo", "puerta_bloq2", Textos.SALA_PUERTA_CERRADA, "texto",
+						Textos.SALA_CERRADA_JUNTO_A_ELLA_HAY, MARRON),
+					_h("pasillo", "puerta_lab", Textos.SALA_LABORATORIO, "ir", "laboratorio", ROJO),
+					_normal(_h("pasillo", "cuadro_pasillo", Textos.SALA_CUADRO, "funcion", "ayuda_cuadro", OBJETO)),
 				],
 			}
 		"vigilancia":
 			return {
-				"nombre": "Vigilancia",
+				"nombre": Textos.SALA_VIGILANCIA,
 				"color": Color(0.12, 0.13, 0.15),
 				"musica": "ambiente_vigilancia",
 				"alicia": ZonasFondos.ALICIA["vigilancia"],
 				"hotspots": [
-					_h("vigilancia", "monitores", "Terminal de vigilancia", "panel", "camaras", OBJETO),
-					_h("vigilancia", "cuaderno", "Notas de turno", "panel", "cuaderno", OBJETO),
-					_h("vigilancia", "archivero", "Archivero", "funcion", "archivero", OBJETO),
-					_h("vigilancia", "ventana", "Ventana", "panel", "ventana", OBJETO),
-					_h("vigilancia", "puerta_pasillo", "Pasillo", "ir", "pasillo", ROJO),
+					_h("vigilancia", "monitores", Textos.SALA_TERMINAL_DE_VIGILANCIA, "panel", "camaras", OBJETO),
+					_h("vigilancia", "cuaderno", Textos.SALA_NOTAS_DE_TURNO, "panel", "cuaderno", OBJETO),
+					_h("vigilancia", "archivero", Textos.SALA_ARCHIVERO, "funcion", "archivero", OBJETO),
+					_h("vigilancia", "ventana", Textos.SALA_VENTANA, "panel", "ventana", OBJETO),
+					_h("vigilancia", "puerta_pasillo", Textos.SALA_PASILLO, "ir", "pasillo", ROJO),
 				],
 			}
 		"laboratorio":
 			return {
-				"nombre": "Laboratorio",
+				"nombre": Textos.SALA_LABORATORIO,
 				"color": Color(0.13, 0.17, 0.15),
 				"musica": "ambiente_laboratorio",
 				"alicia": ZonasFondos.ALICIA["laboratorio"],
 				"hotspots": [
-					_h("laboratorio", "terminal", "Terminal", "panel", "terminal_lab", OBJETO),
-					_h("laboratorio", "cuadro", "Cuadro", "funcion", "cuadro", OBJETO),
-					_h("laboratorio", "frasco", "Tubos de muestra", "texto", "MUESTRA · NO ABRIR. En el tubo del extremo, una sustancia gris se mueve despacio.", OBJETO),
-					_h("laboratorio", "casco", "Incubadora", "texto", Textos.CASCO, OBJETO),
-					_h("laboratorio", "puerta_oficina", "Oficina", "ir", "oficina", ROJO),
-					_h("laboratorio", "armario", "Estantería de muestras", "texto",
-						"Muestras con fechas. Varias etiquetas están rascadas.", OBJETO),
+					_h("laboratorio", "terminal", Textos.SALA_TERMINAL, "panel", "terminal_lab", OBJETO),
+					_h("laboratorio", "cuadro", Textos.SALA_CUADRO, "funcion", "cuadro", OBJETO),
+					_h("laboratorio", "frasco", Textos.SALA_TUBOS_DE_MUESTRA, "texto", Textos.SALA_OF_07_TIPO_GAMMA_EN, OBJETO),
+					_h("laboratorio", "casco", Textos.SALA_INCUBADORA, "texto", Textos.CASCO, OBJETO),
+					_h("laboratorio", "puerta_oficina", Textos.SALA_OFICINA, "ir", "oficina", ROJO),
+					_h("laboratorio", "armario", Textos.SALA_ESTANTERIA_DE_MUESTRAS, "texto",
+						Textos.SALA_MUESTRAS_CON_FECHAS_VARIAS_ETIQUETAS, OBJETO),
 				],
 			}
 		"oficina":
 			return {
-				"nombre": "Oficina",
+				"nombre": Textos.SALA_OFICINA,
 				"color": Color(0.2, 0.18, 0.14),
 				"musica": "ambiente_oficina",
 				"alicia": ZonasFondos.ALICIA["oficina"],
 				"hotspots": [
-					_h("oficina", "mostrador", "Documentos del mostrador", "texto", "Hojas de turnos sin firmar. Todas dicen N01. En la última, la hora de salida está escrita dos veces, con letras distintas.", OBJETO),
-					_h("oficina", "ventana_secreta", "Ventana al pasillo", "panel", "ventana_secreta", OBJETO),
-					_h("oficina", "puerta_azul", "Puerta azul", "funcion", "puerta_azul", AZUL),
-					_h("oficina", "tablero", "Tablón de avisos", "texto",
-						"Normas de seguridad y avisos de personal, unos sobre otros. Hay una chincheta sola, sin nada que sujetar.", OBJETO),
-					_h("oficina", "expediente", "Expediente", "texto",
-						"CASO 14-B · TRASLADO\n\nSujeto: ████████\nDestino: habitación segura\nAutorizado por: ████\nRetorno: no previsto\n\nAl margen, a lápiz: «Compatible. Mantener en observación.»", OBJETO),
+					_h("oficina", "mostrador", Textos.SALA_DOCUMENTOS_DEL_MOSTRADOR, "texto", Textos.SALA_HOJAS_DE_TURNOS_SIN_FIRMAR, OBJETO),
+					_h("oficina", "ventana_secreta", Textos.SALA_VENTANA_AL_PASILLO, "panel", "ventana_secreta", OBJETO),
+					_h("oficina", "puerta_azul", Textos.SALA_PUERTA_AZUL, "funcion", "puerta_azul", AZUL),
+					_h("oficina", "tablero", Textos.SALA_TABLON_DE_AVISOS, "texto",
+						Textos.SALA_NORMAS_DE_SEGURIDAD_Y_AVISOS, OBJETO),
+					_h("oficina", "expediente", Textos.SALA_HOJA_DE_TRASLADOS, "panel", "traslados", OBJETO),
 				],
 			}
 		"habitacion_secreta":
 			return {
-				"nombre": "Habitación",
+				"nombre": Textos.SALA_HABITACION,
 				"color": Color(0.22, 0.06, 0.06),
 				"musica": "ambiente_habitacion",
 				"hotspots": [
-					_h("habitacion_secreta", "puerta_morada", "Puerta morada", "ir", "pasillo_alterado", MORADO),
-					_h("habitacion_secreta", "monitor_pulso", "Monitor de pulso", "texto",
-						"El monitor marca un pulso. Va al ritmo de mi respiración.", OBJETO),
-					_h("habitacion_secreta", "camilla", "Camilla", "texto",
-						"La sábana está hundida donde estuve. Las correas están sueltas.", OBJETO),
-					_h("habitacion_secreta", "reloj", "Reloj", "texto",
-						"El reloj marca una hora. No coincide con la del reloj de la oficina.", OBJETO),
-					_h("habitacion_secreta", "calendario", "Lámina del cerebro", "texto",
-						"Una lámina de anatomía del cerebro, con anotaciones que no consigo leer. Alguien ha rodeado una zona con tinta.", OBJETO),
-					_h("habitacion_secreta", "ficha", "Ficha clínica", "panel", "ficha_14b", OBJETO),
-					_h("habitacion_secreta", "mesita", "Estantería", "funcion", "mesita", OBJETO),
-					_h("habitacion_secreta", "gotero", "Gotero", "texto",
-						"La bolsa está vacía. El tubo cuelga sin aguja.", OBJETO),
+					_h("habitacion_secreta", "puerta_morada", Textos.SALA_PUERTA_MORADA, "ir", "pasillo_alterado", MORADO),
+					_h("habitacion_secreta", "monitor_pulso", Textos.SALA_MONITOR_DE_PULSO, "texto",
+						Textos.SALA_EL_MONITOR_MARCA_UN_PULSO, OBJETO),
+					_h("habitacion_secreta", "camilla", Textos.SALA_CAMILLA, "texto",
+						Textos.SALA_LA_SABANA_ESTA_HUNDIDA_DONDE, OBJETO),
+					_h("habitacion_secreta", "reloj", Textos.SALA_RELOJ, "texto",
+						Textos.SALA_EL_RELOJ_MARCA_UNA_HORA, OBJETO),
+					_h("habitacion_secreta", "calendario", Textos.SALA_LAMINA_DEL_CEREBRO, "texto",
+						Textos.SALA_UNA_LAMINA_DE_ANATOMIA_DEL, OBJETO),
+					_h("habitacion_secreta", "ficha", Textos.SALA_FICHA_CLINICA, "panel", "ficha_14b", OBJETO),
+					_h("habitacion_secreta", "mesita", Textos.SALA_ESTANTERIA, "funcion", "mesita", OBJETO),
+					_h("habitacion_secreta", "gotero", Textos.SALA_GOTERO, "texto",
+						Textos.SALA_LA_BOLSA_ESTA_VACIA_EL, OBJETO),
 				],
 			}
 		"pasillo_alterado":
 			return {
-				"nombre": "Pasillo alterado",
+				"nombre": Textos.SALA_PASILLO_ALTERADO,
 				"color": Color(0.12, 0.09, 0.09),
 				"musica": "ambiente_pasillo_alterado",
 				"hotspots": [
-					_h("pasillo_alterado", "ventana", "Ventana", "texto",
-						"El cristal de la oficina, visto desde este lado. No hay nadie dentro.", OBJETO),
-					_h("pasillo_alterado", "huellas", "Huellas", "texto",
-						"Huellas en el suelo, ya marcadas. Todas llevan a la puerta azul. No sé decir si son mías.", OBJETO),
-					_h("pasillo_alterado", "puerta_azul", "Puerta azul", "ir", "oficina", AZUL),
+					_h("pasillo_alterado", "ventana", Textos.SALA_VENTANA, "texto",
+						Textos.SALA_EL_CRISTAL_DE_LA_OFICINA, OBJETO),
+					_h("pasillo_alterado", "huellas", Textos.SALA_HUELLAS, "texto",
+						Textos.SALA_HUELLAS_EN_EL_SUELO_YA, OBJETO),
+					_h("pasillo_alterado", "puerta_azul", Textos.SALA_PUERTA_AZUL, "ir", "oficina", AZUL),
 				],
 			}
 	return {"nombre": id, "color": Color(0.1, 0.1, 0.1), "hotspots": []}

@@ -36,13 +36,13 @@ var guia_hecha := false           # ya se jugó la partida guía (se guarda en e
 ##  (con 80 % o más es una por ronda en todos los modos); apagon_duracion: segundos que dura el apagón.
 ##  penaliza_glifo: compatibilidad que suma ese error (0 en el modo 3, que empieza al 99 %: sumaría 5 y mataría).
 const MODOS := {
-	1: {"nombre": "Observación", "duracion_evento": 50.0, "max_activos": 2, "ventana_aviso": 8.0, "ocultarse": 5.0,
+	1: {"nombre": Textos.MODO_OBSERVACION, "duracion_evento": 50.0, "max_activos": 2, "ventana_aviso": 8.0, "ocultarse": 5.0,
 		"sombra": "suma", "suma_sombra": 20.0, "compat_inicial": 0.0, "compat_tras_morir": 60.0, "tramo_minimo": 0, "muertes_iniciales": 0, "parpadeo_penaliza": true, "parpadeo_factor": 1.0,
 		"bloqueo_glifo": 30.0, "penaliza_glifo": 5.0, "entidad_fase": 1.25, "apagon_rondas": 3, "apagon_duracion": 5.0},
-	2: {"nombre": "Vigilancia estricta", "duracion_evento": 35.0, "max_activos": 5, "ventana_aviso": 3.5, "ocultarse": 2.5,
+	2: {"nombre": Textos.MODO_VIGILANCIA_ESTRICTA, "duracion_evento": 35.0, "max_activos": 5, "ventana_aviso": 3.5, "ocultarse": 2.5,
 		"sombra": "mata", "suma_sombra": 0.0, "compat_inicial": 0.0, "compat_tras_morir": 80.0, "tramo_minimo": 0, "muertes_iniciales": 0, "parpadeo_penaliza": true, "parpadeo_factor": 1.0,
 		"bloqueo_glifo": 45.0, "penaliza_glifo": 5.0, "entidad_fase": 1.0, "apagon_rondas": 2, "apagon_duracion": 5.0},
-	3: {"nombre": "Sesión roja", "duracion_evento": 35.0, "max_activos": 5, "ventana_aviso": 3.0, "ocultarse": 1.0,
+	3: {"nombre": Textos.MODO_SESION_ROJA, "duracion_evento": 35.0, "max_activos": 5, "ventana_aviso": 3.0, "ocultarse": 1.0,
 		"sombra": "pasos", "suma_sombra": 0.0, "compat_inicial": 99.0, "compat_tras_morir": 99.0, "tramo_minimo": 3, "muertes_iniciales": 1, "parpadeo_penaliza": false, "parpadeo_factor": 2.0,
 		"bloqueo_glifo": 60.0, "penaliza_glifo": 0.0, "entidad_fase": 0.6667, "apagon_rondas": 1, "apagon_duracion": 2.5},
 }
@@ -99,6 +99,7 @@ var led_blanco := -1                # índice del LED del detector que se ve bla
 var led_blanco_restante := 0.0      # daño que hay que recibir para que ese LED recupere su color
 var muertes_previas := 0            # muertes en partidas anteriores (se guarda en disco): la siguiente partida abre con un mensaje de sangre
 var sangre_activa := false          # esta partida empieza tras una muerte previa (modos 1 y 2)
+var sesion_iniciada := false           # ya se ha iniciado sesión en el ordenador de recepción en esta partida (pantalla de empresa, una vez)
 var mensaje_sangre_visto := false   # el mensaje de sangre ya salió en esta partida
 var palabra_cuadro_visible := false   # la 5.ª palabra de la acusación (aquí / quieres / ser) ya está escrita en el cuadro del pasillo macabro
 
@@ -243,6 +244,18 @@ func trampa_superar_siguiente() -> int:
 	return m
 
 
+## PIN de la sala de seguridad: el último dígito (el oculto) sale primero, entre 2 y 9 (nunca 0 ni 1).
+## Los tres primeros se reparten al azar con la condición de que su suma sea ese último dígito.
+func sorteo_pin() -> void:
+	var d4 := randi_range(2, 9)
+	var d1 := randi_range(0, d4)
+	var d2 := randi_range(0, d4 - d1)
+	var d3 := d4 - d1 - d2
+	var primeros: Array[int] = [d1, d2, d3]
+	primeros.shuffle()
+	pin = [primeros[0], primeros[1], primeros[2], d4]
+
+
 func comprobar_pin(digitos: Array) -> bool:
 	if digitos.size() != pin.size():
 		return false
@@ -293,9 +306,8 @@ func nueva_partida() -> void:
 	tiene_detector = false
 	tiene_tarjeta = false
 	vigilancia_abierta = false
-	pin = []
-	for i in 4:
-		pin.append(randi() % 10)
+	sorteo_pin()
+	sesion_iniciada = false
 	guia_activa = modo == 1 and not guia_hecha
 	if guia_activa:
 		guia_hecha = true
@@ -436,6 +448,11 @@ func solicitar() -> bool:
 		return false
 	solicitados += 1
 	glifos_cambiado.emit()
+	# Modo 3: al pedir el 3.er glifo se revela la acusación («NO ERES QUIEN CREES» en las placas, «ser» en el cuadro).
+	if modo == 3 and solicitados >= 3 and not palabra_cuadro_visible:
+		mensaje_sangre_visto = true
+		palabra_cuadro_visible = true
+		sangre_cambiada.emit()
 	return true
 
 

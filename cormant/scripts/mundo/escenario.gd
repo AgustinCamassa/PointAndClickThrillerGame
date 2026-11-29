@@ -384,7 +384,7 @@ func _sin_corriente() -> bool:
 	if not Director.apagon_activo():
 		return false
 	Sonido.reproducir("error_terminal", -8.0)
-	Interfaz.mensaje("Sin corriente. El equipo no responde.", 3.5)
+	Interfaz.mensaje(Textos.ESC_SIN_CORRIENTE_EL_EQUIPO_NO, 3.5)
 	return true
 
 
@@ -500,24 +500,31 @@ func _funcion(nombre: String) -> void:
 	match nombre:
 		"cuadro":
 			var macabro := Director.cuadro_macabro()
+			Director.comprobar_cuadro()
 			if Director.cuadro_con_anomalia():
-				Interfaz.mensaje("El cuadro ha cambiado. Ya no posan: cinco están caídos y una sigue de pie.", 4.5)
+				Interfaz.mensaje(Textos.ESC_EL_CUADRO_HA_CAMBIADO_YA, 4.5)
 			else:
-				Interfaz.mensaje("Un cuadro: seis personas posando en un laboratorio antiguo.", 3.5)
+				Interfaz.mensaje(Textos.ESC_UN_CUADRO_SEIS_PERSONAS_POSANDO, 3.5)
 			_abrir(PanelCuadro.crear(macabro))
 		"pc_senal":
 			# Sin el glifo pedido y esquivado, el ordenador no tiene señal; con él, muestra la figura.
 			if Director.glifo_recepcion_visible():
-				_abrir(PanelGlifo.crear("Ordenador 2", Textos.FRAGMENTOS["sombra"], EstadoJuego.glifo_de("sombra")))
+				_abrir(PanelGlifo.crear(Textos.SALA_ORDENADOR_2, Textos.FRAGMENTOS["sombra"], EstadoJuego.glifo_de("sombra")))
 				Sonido.reproducir("papel")
 			else:
-				Interfaz.mensaje("SIN SEÑAL", 3.0)
+				Interfaz.mensaje(Textos.ESC_SIN_SENAL, 3.0)
 		"mesita":
 			Interfaz.mensaje(Textos.MESITA, 4.5)
 		"pc_correo":
 			if _sin_corriente():
 				return
 			Sonido.reproducir("papel", -6.0)
+			if not EstadoJuego.sesion_iniciada:
+				## La primera vez en cada partida, la empresa pide iniciar sesión antes de mostrar el correo.
+				var s := PanelSesion.crear()
+				s.sesion_aceptada.connect(func(): _abrir(PanelCorreo.crear()))
+				_abrir(s)
+				return
 			_abrir(PanelCorreo.crear())
 		"archivero":
 			if EstadoJuego.tiene_tarjeta:
@@ -531,19 +538,19 @@ func _funcion(nombre: String) -> void:
 			if _es_macabra(sala_id):
 				return
 			if EstadoJuego.usar_ayuda_cuadro():
-				Interfaz.flash_blanco("Recuerdo haber estado ahí en algún momento.")
+				Interfaz.flash_blanco(Textos.ESC_RECUERDO_HABER_ESTADO_AHI_EN)
 			else:
-				Interfaz.mensaje("Una ciudad entre la niebla. Me suena, pero no sé de qué.", 3.5)
+				Interfaz.mensaje(Textos.ESC_UNA_CIUDAD_ENTRE_LA_NIEBLA, 3.5)
 		"ayuda_libreta":
 			if _es_macabra(sala_id):
 				return
 			if EstadoJuego.ayuda_libreta_usada:
-				Interfaz.mensaje("Mi libreta. No hay nada más que leer.", 3.0)
+				Interfaz.mensaje(Textos.ESC_MI_LIBRETA_NO_SE_QUE, 3.0)
 			else:
 				EstadoJuego.usar_ayuda_libreta()
-				Interfaz.flash_blanco("Esta es mi libreta...")
+				Interfaz.flash_blanco(Textos.ESC_ESTA_ES_MI_LIBRETA)
 		"puerta_azul":
-			Interfaz.mensaje("No se abre desde este lado. No tiene picaporte.", 4.0)
+			Interfaz.mensaje(Textos.ESC_PARECE_ESTAR_BLOQUEADA_NO_HAY, 4.5)
 
 
 func _abrir_panel(nombre: String) -> void:
@@ -563,14 +570,17 @@ func _abrir_panel(nombre: String) -> void:
 			else:
 				_abrir(PanelCamaras.crear())
 		"cuaderno":
-			_abrir(PanelTexto.crear("Notas de turno", Textos.cuaderno(int(Director.duracion_evento()), EstadoJuego.cfg("sombra"))))
+			_abrir(PanelTexto.crear(Textos.SALA_NOTAS_DE_TURNO, Textos.cuaderno(int(Director.duracion_evento()), EstadoJuego.cfg("sombra"))))
 		"ventana":
 			Director.detener_entidad()   # mirar la silueta de cerca la detiene: parpadeos y desaparece
 			_abrir(PanelVentana.crear("recepcion"))
 		"ventana_secreta":
 			_abrir(PanelVentana.crear("secreta"))
 		"ficha_14b":
-			_abrir(PanelTexto.crear("Ficha clínica", Textos.FICHA_14B))
+			_abrir(PanelTexto.crear(Textos.SALA_FICHA_CLINICA, Textos.FICHA_14B))
+			Sonido.reproducir("papel")
+		"traslados":
+			_abrir(PanelTexto.crear(Textos.SALA_HOJA_DE_TRASLADOS, Textos.TRASLADOS))
 			Sonido.reproducir("papel")
 		"terminal_lab":
 			var p := PanelTerminalLab.crear()
@@ -605,7 +615,7 @@ func _volver_atras() -> void:
 		_viajar(destino)
 	elif DatosSalas.volver_bloqueado(sala_id):
 		# Solo se avanza: la puerta por la que se entró ya no se puede abrir.
-		Interfaz.mensaje("La puerta de la habitación se ha bloqueado.", 3.5)
+		Interfaz.mensaje(Textos.ESC_LA_PUERTA_DE_LA_HABITACION, 3.5)
 
 
 ## DEV (K): tras el 5.º glifo, salta directo al documento final (como tras «acceso concedido»).

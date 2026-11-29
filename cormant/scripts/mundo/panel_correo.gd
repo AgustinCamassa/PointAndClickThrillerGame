@@ -10,7 +10,7 @@ const TAM_DIGITO := Vector2(56, 84)
 static func crear() -> PanelCorreo:
 	var p := PanelCorreo.new()
 	p.es_ordenador = true
-	p.titulo = "Ordenador de la recepción"
+	p.titulo = Textos.PANEL_ORDENADOR_DE_LA_RECEPCION
 	return p
 
 

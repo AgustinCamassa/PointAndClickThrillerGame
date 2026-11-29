@@ -129,8 +129,6 @@ def pasillo(alterado=False):
     else:
         # estética alterada: azulejo sucio, puertas sin pintar, goteras
         puerta(c, 15, 50, 43, 90, MORADO)
-        c.rect(115, 27, 36, 17, (90, 84, 60)); c.borde(115, 27, 36, 17, (160, 150, 110))
-        c.texto_px(122, 32, "14-B", (230, 225, 190), 2)
         puerta(c, 252, 47, 38, 92, AZUL)
         c.rect(255+25, 92, 4, 3, (200, 200, 190))
         # manchas de humedad y azulejos rotos

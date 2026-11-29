@@ -7,11 +7,11 @@ const Constelacion := preload("res://scripts/escenas/constelacion.gd")
 ##    con el modo 3 desbloqueado se añade otra Nueva partida + (modo 3), escrita en rojo con la letra de dedo. Todos con Volver.
 ##  - Opciones: Borrar datos y Volver. Borrar datos abre un tercer menú emergente que pregunta si se está seguro.
 ##  - Al superar el modo 2 (modo 3 desbloqueado) el menú cambia de color (rojo oscuro).
-##  - El cartel del edificio solo está borroso en los modos 1 y 2; con el modo 3 desbloqueado se ve nítido.
+##  - El cartel del edificio se ve siempre nítido: está en el propio fondo (titulo.png, titulo_macabro*.png).
 ##  - Con las cinco estrellas unidas por la línea, un fundido oscurece el cielo, lo vuelve algo rojo y lo hace parpadear.
 ##  - Fondo: con el modo 3 desbloqueado el edificio alterna (interferencia) entre normal y macabro; al superar el modo 3 queda el macabro
 ##    con la farola apagada. Al volver justo después: normal → estrellas → línea → parpadeo → macabro → la farola se apaga.
-## No hay texto de título: el título es el cartel del edificio (CORMANT · Medical Systems), borroso hasta superar los tres modos.
+## No hay texto de título: el título es el cartel del edificio (CORMANT · Medical Systems), nítido.
 
 const MENU_POS := Vector2(56, 330)
 const ANCHO_BOTON := 360.0
@@ -19,10 +19,9 @@ const ALTO_BOTON := 50.0
 const SEPARACION := 12.0
 const TEXTO_ROJO := "res://assets/sprites/menu_nueva_partida_mas.png"   # «Nueva partida +» en rojo, letra de dedo (sangre_mensajes.py)
 const VELO_ALFA := 0.36                  # oscuridad del fundido rojo final (más suave que antes: 0,62)
-const TEXTO_ESTRELLA := "texto de historia aquí"   # provisional: lo que se lee al pulsar una estrella con la constelación completa
-const TIEMPO_TEXTO := 4.0                # lo que se ve el texto sobre el blanco antes de fundirse con la vista normal
-const CARTEL_POS := Vector2(550, 316)    # dónde van los recortes de titulo_cartel_N.png sobre el fondo (ver fondo_titulo.py)
-const CARTEL_POS_MACABRO := Vector2(542, 284)   # ídem para titulo_macabro_cartel_N.png (ver fondo_titulo_macabro.py)
+const SEGUNDOS_LINEA := 2.6              # lo que dura cada línea del recuerdo (Textos.RECUERDO_ESTRELLA) sobre el blanco
+const FUNDIDO_LINEA := 0.25              # entrada y salida de cada línea
+const CORTE_ULTIMA := 1.1                # la última línea se corta en seco tras este tiempo
 
 
 var _cortina: ColorRect
@@ -121,7 +120,7 @@ func _process(delta: float) -> void:
 
 # --- Fondo del edificio -------------------------------------------------------------------------------
 
-func _capa(textura: String, prefijo_cartel: String, pos: Vector2, ids: Array, nueva: String) -> Control:
+func _capa(textura: String) -> Control:
 	var capa := Control.new()
 	capa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	capa.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -134,20 +133,18 @@ func _capa(textura: String, prefijo_cartel: String, pos: Vector2, ids: Array, nu
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		capa.add_child(tr)
-	# Cartel del edificio: muy borroso al principio; cada modo superado lo aclara y con los tres se lee «CORMANT · Medical Systems».
-	_cartel(capa, ids, nueva, prefijo_cartel, pos)
 	return capa
 
 
 ## Normal siempre; el macabro aparece al desbloquear el modo 3. Hasta superarlo alterna con el normal; superado, se queda (farola apagada).
 ## Al volver justo después de superarlo (`nueva == "m3"`), empieza normal y el cambio llega cuando se han dibujado las estrellas.
 func _construir_fondos(ids: Array, nueva: String) -> void:
-	_capa_normal = _capa("titulo", "titulo_cartel_", CARTEL_POS, ids, nueva)
+	_capa_normal = _capa("titulo")
 	if EstadoJuego.modo_desbloqueado < 3:
 		return
 	_superado = ids.has("m3")
-	_capa_macabra = _capa("titulo_macabro", "titulo_macabro_cartel_", CARTEL_POS_MACABRO, ids, nueva)
-	_capa_apagada = _capa("titulo_macabro_apagado", "titulo_macabro_cartel_", CARTEL_POS_MACABRO, ids, nueva)   # farola apagada, encima
+	_capa_macabra = _capa("titulo_macabro")
+	_capa_apagada = _capa("titulo_macabro_apagado")   # farola apagada, encima
 	if _superado:
 		if nueva == "m3":
 			_capa_macabra.modulate.a = 0.0     # el cambio se hace después (_cambio_macabro)
@@ -209,8 +206,8 @@ func _cambio_macabro(espera: float) -> void:
 	t.tween_callback(func(): _capa_apagada.modulate.a = 1.0)
 
 
-## Al pulsar una estrella. Con la constelación completa: pantallazo blanco con un texto donde van los subtítulos (provisional), unos 4 s,
-## y después se funde con la vista normal. Si no está completa: destello blanco que se atenúa poco a poco en 3 s.
+## Al pulsar una estrella. Con la constelación completa: pantallazo blanco con el recuerdo (Textos.RECUERDO_ESTRELLA), una línea tras otra
+## donde van los subtítulos, con temblor leve y parpadeos entre líneas; la última se corta y después se funde con la vista normal. Si no está completa: destello blanco que se atenúa poco a poco en 3 s.
 func _destello(con_texto: bool) -> void:
 	_flash_activo = true
 	var flash := ColorRect.new()
@@ -221,7 +218,7 @@ func _destello(con_texto: bool) -> void:
 	var t := create_tween()
 	if con_texto:
 		var frase := Label.new()   # misma posición y tamaño que los subtítulos del juego (Interfaz._mensaje)
-		frase.text = TEXTO_ESTRELLA
+		frase.modulate.a = 0.0
 		frase.position = Vector2(360, 446)
 		frase.size = Vector2(560, 100)
 		frase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -231,7 +228,28 @@ func _destello(con_texto: bool) -> void:
 		frase.add_theme_color_override("font_color", Color(0.05, 0.05, 0.05))
 		frase.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		flash.add_child(frase)
-		t.tween_interval(TIEMPO_TEXTO)
+		# Temblor leve del texto, como un recuerdo mal sincronizado (acaba con la frase).
+		var base := frase.position
+		var temblor := frase.create_tween().set_loops()
+		temblor.tween_callback(func(): frase.position = base + Vector2(randf_range(-1.5, 1.5), randf_range(-1.0, 1.0)))
+		temblor.tween_interval(0.05)
+		var lineas: Array = Textos.RECUERDO_ESTRELLA
+		for i in lineas.size():
+			var texto: String = lineas[i]
+			t.tween_callback(func():
+				frase.text = texto
+				flash.color = Color(0.82, 0.82, 0.82)   # parpadeo entre líneas
+			)
+			t.tween_interval(0.05)
+			t.tween_callback(func(): flash.color = Color(1, 1, 1))
+			t.tween_property(frase, "modulate:a", 1.0, FUNDIDO_LINEA)
+			if i == lineas.size() - 1:
+				t.tween_interval(CORTE_ULTIMA)
+				t.tween_callback(func(): frase.modulate.a = 0.0)   # cortada en seco
+			else:
+				t.tween_interval(SEGUNDOS_LINEA - 2.0 * FUNDIDO_LINEA)
+				t.tween_property(frase, "modulate:a", 0.0, FUNDIDO_LINEA)
+		t.tween_interval(0.6)
 		t.tween_property(flash, "modulate:a", 0.0, 1.5)
 	else:
 		t.tween_property(flash, "color:a", 0.0, 3.0)
@@ -305,16 +323,16 @@ func _mostrar_menu(nombre: String) -> void:
 	var items: Array = []     # [texto, Callable] o [texto, Callable, "rojo"]
 	match nombre:
 		"principal":
-			items = [["Nueva partida +", _on_nueva_partida, "rojo"] if EstadoJuego.modo_desbloqueado >= 3 else ["Nueva partida +" if plus else "Nueva partida", _on_nueva_partida],
-				["Opciones", _mostrar_menu.bind("opciones")],
-				["Salir", func(): get_tree().quit()]]
+			items = [[Textos.MENU_NUEVA_PARTIDA_MAS, _on_nueva_partida, "rojo"] if EstadoJuego.modo_desbloqueado >= 3 else [Textos.MENU_NUEVA_PARTIDA_MAS if plus else Textos.MENU_NUEVA_PARTIDA, _on_nueva_partida],
+				[Textos.MENU_OPCIONES, _mostrar_menu.bind("opciones")],
+				[Textos.MENU_SALIR, func(): get_tree().quit()]]
 		"partidas":
-			items = [["Nueva partida", _iniciar.bind(1)], ["Nueva partida +", _iniciar.bind(2)]]
+			items = [[Textos.MENU_NUEVA_PARTIDA, _iniciar.bind(1)], [Textos.MENU_NUEVA_PARTIDA_MAS, _iniciar.bind(2)]]
 			if EstadoJuego.modo_desbloqueado >= 3:
-				items.append(["Nueva partida +", _iniciar.bind(3), "rojo"])
-			items.append(["Volver", _mostrar_menu.bind("principal")])
+				items.append([Textos.MENU_NUEVA_PARTIDA_MAS, _iniciar.bind(3), "rojo"])
+			items.append([Textos.MENU_VOLVER, _mostrar_menu.bind("principal")])
 		"opciones":
-			items = [["Borrar datos", _mostrar_menu.bind("confirmar")], ["Volver", _mostrar_menu.bind("principal")]]
+			items = [[Textos.MENU_BORRAR_DATOS, _mostrar_menu.bind("confirmar")], [Textos.MENU_VOLVER, _mostrar_menu.bind("principal")]]
 		"confirmar":
 			_cortina.visible = false
 			_popup_borrar()
@@ -358,7 +376,7 @@ func _iniciar(modo: int) -> void:
 func _texto_de_dedo(boton: Button) -> void:
 	var tex: Texture2D = load(TEXTO_ROJO)
 	if tex == null:
-		boton.text = "Nueva partida +"
+		boton.text = Textos.MENU_NUEVA_PARTIDA_MAS
 		return
 	var esc := minf((ANCHO_BOTON - 30.0) / tex.get_width(), 58.0 / tex.get_height())
 	var tr := TextureRect.new()
@@ -398,7 +416,7 @@ func _popup_borrar() -> void:
 	v.add_theme_constant_override("separation", 22)
 	panel.add_child(v)
 	var pregunta := Label.new()
-	pregunta.text = "¿Seguro que quieres borrar todos los datos?\nSe perderá todo el progreso: modos, estrellas y partida guía. No se puede deshacer."
+	pregunta.text = Textos.MENU_SEGURO_QUE_QUIERES_BORRAR_TODOS
 	pregunta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pregunta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pregunta.add_theme_font_size_override("font_size", 22)
@@ -408,13 +426,13 @@ func _popup_borrar() -> void:
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(fila)
 	var si := Button.new()
-	si.text = "Sí, borrar"
+	si.text = Textos.MENU_SI_BORRAR
 	si.custom_minimum_size = Vector2(200, ALTO_BOTON)
 	_estilo_boton(si)
 	si.pressed.connect(_borrar_datos)
 	fila.add_child(si)
 	var no := Button.new()
-	no.text = "No"
+	no.text = Textos.MENU_NO
 	no.custom_minimum_size = Vector2(200, ALTO_BOTON)
 	_estilo_boton(no)
 	no.pressed.connect(_mostrar_menu.bind("opciones"))
@@ -442,34 +460,3 @@ func _estilo_boton(b: Button) -> void:
 			caja.border_color = Color(0.6, 0.7, 0.8, 0.8)
 		caja.set_border_width_all(2)
 		b.add_theme_stylebox_override(estado, caja)
-
-
-## Pone sobre el fondo (cartel muy borroso) el recorte que corresponde a los modos superados; si el último final acaba de
-## subir el nivel, el recorte nuevo aparece con fundido sobre el anterior.
-func _cartel(padre: Control, ids: Array, nueva: String, prefijo: String, pos: Vector2) -> void:
-	# Cartel borroso solo en los modos 1 y 2: al superar el modo 2 (modo 3 desbloqueado) el logo se ve nítido para siempre.
-	var nivel := 3 if EstadoJuego.modo_desbloqueado >= 3 else EstadoJuego.modos_superados_de(ids)
-	var previo := nivel
-	if nueva != "" and nueva.begins_with("m2") and EstadoJuego.modo_desbloqueado >= 3:
-		previo = 0   # acaba de superar el modo 2: el logo se aclara con fundido
-	elif nueva != "" and EstadoJuego.modo_desbloqueado < 3:
-		var sin: Array = ids.duplicate()
-		sin.erase(nueva)
-		previo = EstadoJuego.modos_superados_de(sin)
-	for n in [previo, nivel]:
-		if n <= 0:
-			continue
-		var textura := Recursos.fondo("%s%d" % [prefijo, n])
-		if textura == null:
-			continue
-		var tr := TextureRect.new()
-		tr.texture = textura
-		tr.position = pos
-		tr.size = textura.get_size()
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		padre.add_child(tr)
-		if n == nivel and previo != nivel:
-			tr.modulate.a = 0.0
-			var tween := create_tween()
-			tween.tween_interval(1.0)
-			tween.tween_property(tr, "modulate:a", 1.0, 3.0)

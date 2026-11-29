@@ -12,17 +12,17 @@ const SENUELOS := ["cruz_sur"]
 const PALETA := ["andromeda", "cruz_sur", "geminis", "lira", "ofiuco", "orion"]
 
 const NOMBRES := {
-	"ofiuco": "Ofiuco", "lira": "Lira", "orion": "Orión", "geminis": "Géminis", "andromeda": "Andrómeda",
-	"cruz_sur": "Cruz del Sur",
+	"ofiuco": Textos.GLIFO_OFIUCO, "lira": Textos.GLIFO_LIRA, "orion": Textos.GLIFO_ORION, "geminis": Textos.GLIFO_GEMINIS, "andromeda": Textos.GLIFO_ANDROMEDA,
+	"cruz_sur": Textos.GLIFO_CRUZ_DEL_SUR,
 }
 
 ## Lo que cuenta cada glifo (se muestra en el terminal al confirmarlo). Textos provisionales.
 const HISTORIA := {
-	"ofiuco": "OFIUCO · «Curaba tanto que devolvió a los muertos. Lo fulminaron por alterar el final de las cosas.»",
-	"lira": "LIRA · «Bajó a buscar a quien amaba. Miró atrás antes de salir.»",
-	"orion": "ORIÓN · «Presumió de no temer a ninguna criatura. Lo derribó la más pequeña.»",
-	"geminis": "GÉMINIS · «Uno mortal y otro no. Compartieron lo que quedaba.»",
-	"andromeda": "ANDRÓMEDA · «Encadenada a la roca por la soberbia de otros. Esperó a que alguien la viera.»",
+	"ofiuco": Textos.GLIFO_OFIUCO_CURABA_TANTO_QUE_DEVOLVIO,
+	"lira": Textos.GLIFO_LIRA_BAJO_A_BUSCAR_A,
+	"orion": Textos.GLIFO_ORION_PRESUMIO_DE_NO_TEMER,
+	"geminis": Textos.GLIFO_GEMINIS_UNO_MORTAL_Y_OTRO,
+	"andromeda": Textos.GLIFO_ANDROMEDA_ENCADENADA_A_LA_ROCA,
 }
 
 const PUNTOS := {

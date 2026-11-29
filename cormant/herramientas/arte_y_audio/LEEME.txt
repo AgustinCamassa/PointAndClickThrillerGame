@@ -34,5 +34,6 @@ FONDOS FOTORREALISTAS (actuales)
   python3 placas_pasillo.py                       -> pasillo_macabro.png y pasillo_macabro_m3.png (placas rasguñadas / SABES LO QUE PASÓ) desde base/pasillo_macabro_base.png; la placa del pasillo normal la hace importar_fondos.py (VIG, ilegible, ACCESO, LAB). Después fondos_apagon.py
   python3 audio.py detector_bip                    -> assets/audio/detector_bip.ogg (pitido del detector)
 
-fondo_titulo.py : genera el fondo del título (assets/fondos/titulo.png) con el cartel del edificio muy borroso y los tres
-  recortes más nítidos (titulo_cartel_1/2/3.png) que el título superpone según los modos superados. Fuente nítida: fuentes/titulo_nitido.png.
+fondo_titulo.py : copia los fondos nítidos del título (assets/fondos/titulo.png, titulo_macabro.png, titulo_macabro_apagado.png) desde fuentes/. Ya no hay recortes de cartel ni niveles de borroso.
+
+Nota (29 nov): se borró el «14-B» y el texto «INCIDENTE» de los generadores antiguos (importar_fondos.py, escenas1.py, escenas2.py, salas3d.py). Ninguna imagen del juego debe llevar el número de caso.

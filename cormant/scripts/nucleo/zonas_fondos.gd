@@ -11,8 +11,6 @@ const ZONAS := {
 		"puerta_pasillo": [Vector2(813, 270), Vector2(915, 270), Vector2(915, 490), Vector2(813, 490)],
 		"puerta_izq": [Vector2(54, 175), Vector2(256, 245), Vector2(256, 515), Vector2(61, 578)],
 		"puerta_der": [Vector2(1112, 224), Vector2(1222, 178), Vector2(1222, 590), Vector2(1112, 570)],
-		# «Darse la vuelta» queda por encima de la barra Volver/Cerrar para no solaparse con sus botones.
-		"vuelta": [Vector2(472, 560), Vector2(808, 560), Vector2(808, 634), Vector2(472, 634)],
 	},
 	# Fondos macabros: otro encuadre que el normal, así que sus puertas y objetos tienen zonas propias.
 	# Solo lo que cambia de sitio; el resto usa las zonas del fondo normal (medido sobre assets/fondos/<sala>_macabro.png).
@@ -74,7 +72,7 @@ const ZONAS := {
 		"mostrador": [Vector2(245, 402), Vector2(700, 402), Vector2(700, 555), Vector2(245, 555)],
 		"puerta_azul": [Vector2(800, 208), Vector2(914, 208), Vector2(914, 484), Vector2(800, 484)],
 		"tablero": [Vector2(45, 100), Vector2(245, 178), Vector2(245, 392), Vector2(45, 396)],
-		# Carpeta «Caso 14-B» sobre el mostrador (la hoja suelta); va después del mostrador para quedar encima.
+		# Carpeta «Hoja de traslados» (caso 10-B) sobre el mostrador (la hoja suelta); va después del mostrador para quedar encima.
 		"expediente": [Vector2(576, 388), Vector2(626, 388), Vector2(626, 411), Vector2(576, 411)],
 	},
 	"habitacion_secreta": {

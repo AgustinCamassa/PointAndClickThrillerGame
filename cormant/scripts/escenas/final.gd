@@ -73,7 +73,7 @@ func _mostrar_hoja() -> void:
 	else:
 		_hoja_documento()
 	var cerrar := Button.new()
-	cerrar.text = "Cerrar la hoja"
+	cerrar.text = Textos.FINAL_CERRAR_LA_HOJA
 	cerrar.position = Vector2(540, 620)
 	cerrar.size = Vector2(200, 50)
 	cerrar.pressed.connect(_cerrar_hoja.bind(cerrar))
@@ -173,7 +173,7 @@ func _informe_bueno() -> void:
 		EstadoJuego.falsas_alarmas, int(round(EstadoJuego.compatibilidad))]
 	_etiqueta(panel, texto, Vector2(400, 150), Vector2(520, 360), 24, Color(0.75, 0.95, 0.8))
 	var seguir := Button.new()
-	seguir.text = "Continuar"
+	seguir.text = Textos.FINAL_CONTINUAR
 	seguir.position = Vector2(540, 560)
 	seguir.size = Vector2(200, 50)
 	seguir.pressed.connect(_corte_a_negro)

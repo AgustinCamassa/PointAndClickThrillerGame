@@ -502,9 +502,6 @@ def pasillo_alterado():
     s.frontal(-2.0, -1.05, 0, 2.1, D, tex_puerta(AZUL, picaporte=False), m=2, zona="puerta_azul")
     c = T(2.0, 1.0, 12); c.rect(0, 0, c.w, c.h, (110, 100, 70)); c.rect(3, 3, c.w-6, c.h-6, (14, 12, 18)); c.linea(3, c.h-4, c.w//2, 3, (40, 38, 50))
     s.frontal(0.1, 2.1, 1.45, 2.45, D, c, zona="ventana")
-    # placa 14-B en la pared derecha
-    c = T(0.95, 0.4, 3); c.rect(0, 0, c.w, c.h, (90, 84, 60)); c.borde(0, 0, c.w, c.h, (160, 150, 110)); c.texto_px(c.w//2-15, 4, "14-B", (230, 225, 190), 2)
-    s.decal("D", 3.4, 4.35, 1.65, 2.05, c, zona="placa")
     # huellas azules hacia la puerta azul
     for i in range(10):
         z = 3.0+i*0.22; x = 0.25-i*0.16+(0.15 if i % 2 else -0.15)

@@ -142,25 +142,6 @@ def huellas(img):
     return base.clip(0, 255).astype(np.uint8)
 
 
-# --- placa 14-B ------------------------------------------------------------------------------------
-def placa_14b(img):
-    """Dibuja la placa «14-B» sobre la puerta azul del pasillo alterado."""
-    x0, y0, x1, y1 = 479, 267, 563, 292
-    pil = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
-    cap = Image.new("RGB", (x1 - x0, y1 - y0), (26, 29, 28))
-    d = ImageDraw.Draw(cap)
-    d.rectangle([0, 0, cap.width - 1, cap.height - 1], outline=(92, 100, 94))
-    f = ImageFont.truetype(FONT_B, 15)
-    bb = d.textbbox((0, 0), "14-B", font=f)
-    d.text(((cap.width - (bb[2] - bb[0])) / 2 - bb[0], (cap.height - (bb[3] - bb[1])) / 2 - bb[1]), "14-B", font=f, fill=(186, 192, 176))
-    a = np.array(cap).astype(np.float32)
-    a = cv2.GaussianBlur(a, (0, 0), 0.6)
-    pil.paste(Image.fromarray(a.astype(np.uint8)), (x0, y0))
-    out = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
-    # sombra suave bajo la placa para integrarla
-    return out
-
-
 # --- filtro verde de cámaras y monitores ----------------------------------------------------------
 def verde(img, ganancia=1.0):
     g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)

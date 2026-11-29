@@ -66,6 +66,7 @@ func _ready() -> void:
 	Director.apagon_cambiado.connect(_al_cambiar_apagon)
 	Director.advertencia_iniciada.connect(_al_iniciar_advertencia)
 	Director.advertencia_terminada.connect(func(_s): _al_terminar_advertencia())
+	Director.ataque_sobrevivido.connect(ataque_negro)
 	Director.terminal_bloqueado.connect(func(_s): _refrescar_menu())
 	Director.evento_iniciado.connect(func(_e): _refrescar_menu())
 	Director.evento_terminado.connect(func(_e, _r): _refrescar_menu())
@@ -108,7 +109,7 @@ func _construir() -> void:
 
 	# Libreta (abajo a la izquierda): al pulsarla se abre la hoja de objetivos.
 	_boton_notas = Button.new()
-	_boton_notas.text = "Libreta"
+	_boton_notas.text = Textos.SALA_LIBRETA
 	_boton_notas.position = Vector2(14, 662)
 	_boton_notas.size = Vector2(130, 48)
 	_estilo_papel(_boton_notas)
@@ -117,14 +118,14 @@ func _construir() -> void:
 
 	# Botones inferiores: Volver (centro-izquierda) y Cerrar (centro-derecha).
 	_boton_volver = Button.new()
-	_boton_volver.text = "Volver"
+	_boton_volver.text = Textos.MENU_VOLVER
 	_boton_volver.position = Vector2(470, 662)
 	_boton_volver.size = Vector2(150, 48)
 	_estilo_boton_barra(_boton_volver)
 	_boton_volver.pressed.connect(func(): volver_pedido.emit())
 	_raiz.add_child(_boton_volver)
 	_boton_cerrar = Button.new()
-	_boton_cerrar.text = "Cerrar"
+	_boton_cerrar.text = Textos.UI_CERRAR
 	_boton_cerrar.position = Vector2(660, 662)
 	_boton_cerrar.size = Vector2(150, 48)
 	_estilo_boton_barra(_boton_cerrar)
@@ -132,8 +133,8 @@ func _construir() -> void:
 	_raiz.add_child(_boton_cerrar)
 	# Decisión sobre la señal seleccionada: tres botones centrados, justo encima de Volver y Cerrar.
 	var x0 := 640.0 - (3 * 150.0 + 2 * 14.0) / 2.0
-	var textos := ["DESCARTAR", "REPORTAR", "OTRA SEÑAL"]
-	var ayudas := ["Descartar la señal: no era real", "Reportar la señal: es una anomalía", "Cambiar a otra señal activa"]
+	var textos := [Textos.UI_DESCARTAR, Textos.UI_REPORTAR, Textos.UI_OTRA_SENAL]
+	var ayudas := [Textos.UI_DESCARTAR_LA_SENAL_NO_ERA, Textos.UI_REPORTAR_LA_SENAL_ES_UNA, Textos.UI_CAMBIAR_A_OTRA_SENAL_ACTIVA]
 	var botones: Array[Button] = []
 	for i in 3:
 		var b := Button.new()
@@ -168,7 +169,7 @@ func _construir() -> void:
 	_raiz.add_child(_mensaje)
 
 	_boton_ocultarse = Button.new()
-	_boton_ocultarse.text = "OCULTARSE\n(mantener)"
+	_boton_ocultarse.text = Textos.UI_OCULTARSE_MANTENER
 	_boton_ocultarse.position = Vector2(880, 662)
 	_boton_ocultarse.size = Vector2(176, 48)
 	_boton_ocultarse.add_theme_font_size_override("font_size", 18)
@@ -186,7 +187,7 @@ func _construir() -> void:
 	_barra_ocultarse.visible = false
 
 	_aviso = Label.new()
-	_aviso.text = "ALGO SE ACERCA"
+	_aviso.text = Textos.UI_ALGO_SE_ACERCA
 	_aviso.position = Vector2(340, 150)
 	_aviso.size = Vector2(600, 40)
 	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -377,18 +378,18 @@ func _construir_pausa() -> void:
 	centro.add_theme_constant_override("separation", 14)
 	centrar.add_child(centro)
 	var titulo := Label.new()
-	titulo.text = "PAUSA"
+	titulo.text = Textos.UI_PAUSA
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_font_size_override("font_size", 32)
 	centro.add_child(titulo)
 	var seguir := Button.new()
-	seguir.text = "Continuar"
+	seguir.text = Textos.FINAL_CONTINUAR
 	seguir.custom_minimum_size = Vector2(240, 50)
 	seguir.pressed.connect(alternar_pausa)
 	_estilo_boton_barra(seguir)
 	centro.add_child(seguir)
 	var menu := Button.new()
-	menu.text = "Volver al menú"
+	menu.text = Textos.UI_VOLVER_AL_MENU
 	menu.custom_minimum_size = Vector2(240, 50)
 	menu.pressed.connect(_volver_al_menu)
 	_estilo_boton_barra(menu)
@@ -517,7 +518,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 				mensaje("[DEV] +20 % de compatibilidad", 1.5)
 			KEY_H:
 				Director.entidades_pausadas = not Director.entidades_pausadas
-				mensaje("[DEV] Entidades %s" % ("PAUSADAS: sin sorteo ni anomalías (H para reanudar)" if Director.entidades_pausadas else "reanudadas"), 2.0)
+				mensaje("[DEV] Entidades %s" % (Textos.UI_PAUSADAS_SIN_SORTEO_NI_ANOMALIAS if Director.entidades_pausadas else "reanudadas"), 2.0)
 
 
 ## DEV (tecla K): 1.ª pulsación mete el PIN de Vigilancia; las siguientes resuelven el glifo 1, 2, 3, 4 y 5 del puzzle
@@ -581,17 +582,17 @@ func _refrescar_notas() -> void:
 	## La libreta guarda los objetivos y el avance, no los dibujos: hay que recordarlos.
 	if _texto_notas == null:
 		return
-	var lineas := ["OBJETIVOS", "Abrir el terminal del laboratorio con los 5 glifos.", "Ahora: " + _objetivo_actual(), "", "GLIFOS"]
+	var lineas := [Textos.UI_OBJETIVOS, Textos.UI_ABRIR_EL_TERMINAL_DEL_LABORATORIO, Textos.UI_AHORA + _objetivo_actual(), "", Textos.UI_GLIFOS]
 	for i in EstadoJuego.NUM_GLIFOS:
 		var nombre: String = Textos.NOMBRE_FRAGMENTO[EstadoJuego.ORDEN_FRAGMENTOS[i]]
-		var estado := "bloqueado"
+		var estado := Textos.UI_BLOQUEADO
 		if i < EstadoJuego.confirmados:
-			estado = "confirmado"
+			estado = Textos.UI_CONFIRMADO
 		elif i < EstadoJuego.solicitados:
-			estado = "por introducir en el terminal"
+			estado = Textos.UI_POR_INTRODUCIR_EN_EL_TERMINAL
 		lineas.append("%d. %s: %s" % [i + 1, nombre, estado])
 	lineas.append("")
-	lineas.append("Los dibujos no se anotan solos.")
+	lineas.append(Textos.UI_LOS_DIBUJOS_NO_SE_ANOTAN)
 	_texto_notas.text = "\n".join(lineas)
 	call_deferred("_ajustar_libreta")
 
@@ -608,11 +609,11 @@ func _ajustar_libreta() -> void:
 func _objetivo_actual() -> String:
 	var e := EstadoJuego
 	if not e.vigilancia_abierta:
-		return "encontrar el PIN de la puerta de Vigilancia (el ordenador de la recepción)."
+		return Textos.UI_ENCONTRAR_EL_PIN_DE_LA
 	if not e.tiene_tarjeta:
 		return "encontrar una tarjeta de seguridad para abrir el laboratorio."
 	if e.glifos_completos():
-		return "El terminal está abierto."
+		return Textos.UI_EL_TERMINAL_ESTA_ABIERTO
 	if e.solicitados > e.confirmados:
 		var id: String = e.ORDEN_FRAGMENTOS[e.confirmados]
 		if e.visibles.has(id):
@@ -644,16 +645,16 @@ func _refrescar_menu() -> void:
 	_boton_descartar.disabled = not libre
 	_boton_siguiente.disabled = not (mostrar and Director.eventos.size() > 1) or Director.apagon_activo()
 	if Director.apagon_activo():
-		_texto_evento.text = "SIN ENERGÍA"
+		_texto_evento.text = Textos.UI_SIN_ENERGIA
 		return
 	if e == null or not en_vigilancia:
-		_texto_evento.text = "" if e == null else "Esto se decide desde Vigilancia."
+		_texto_evento.text = "" if e == null else Textos.UI_ESTO_SE_DECIDE_DESDE_VIGILANCIA
 		return
 	var texto: String = Director.DESCRIPCION.get(e.tipo, e.tipo)
 	if e.pista != "":
 		texto += "\n" + e.pista
 	if Director.terminal_ocupado():
-		texto = "TERMINAL BLOQUEADO"
+		texto = Textos.UI_TERMINAL_BLOQUEADO
 	_texto_evento.text = texto
 
 
@@ -695,7 +696,7 @@ func _pulsar_ocultarse() -> void:
 func _al_iniciar_advertencia() -> void:
 	_aviso.visible = true
 	_boton_ocultarse.visible = true
-	_boton_ocultarse.text = "OCULTARSE\n(mantener)"
+	_boton_ocultarse.text = Textos.UI_OCULTARSE_MANTENER
 	_barra_ocultarse.visible = true
 	_barra_ocultarse.max_value = maxf(Director.ocultarse_necesario(), 0.1)
 	_barra_ocultarse.value = 0.0
@@ -782,14 +783,14 @@ func _actualizar_parpadeo(delta: float) -> void:
 
 ## Dónde se ve el dato resuelto (el LCD lo dice para que el jugador sepa dónde mirar).
 const DONDE_DATO := {"mancha": "CAM 2", "retrato": "CAM 1", "sombra": "PC2", "viento": "oficina"}
-const NOMBRE_SENAL := {"cuadro": "CAM1 cuadro", "mancha": "CAM2 mancha", "voz": "CAM3 susurro"}
+const NOMBRE_SENAL := {"cuadro": Textos.UI_CAM1_CUADRO, "mancha": Textos.UI_CAM2_MANCHA, "voz": Textos.UI_CAM3_SUSURRO}
 
 
 func _refrescar_senales() -> void:
 	## Todo lo activo en un solo sitio (LCD del detector), sin decir si las señales son reales.
 	if Director.apagon_activo():
 		# Apagón: el detector sigue encendido pero muestra un error y enciende todas las luces.
-		_senales.text = "ERROR 0xE5\nSISTEMA CAÍDO\n▒▒▒▒▒▒▒▒"
+		_senales.text = Textos.UI_ERROR_0XE5_SISTEMA_CAIDO
 		_poner_leds(_leds.size())
 		return
 	var lineas: Array[String] = []
@@ -803,22 +804,22 @@ func _refrescar_senales() -> void:
 		lineas.append("%s%s %ds" % [prefijo, NOMBRE_SENAL.get(e.tipo, e.tipo), int(ceil(e.restante))])
 		claves["e%d" % e.get_instance_id()] = true
 	if Director.pitidos_activos():
-		lineas.append("CAM3 pitidos %ds" % int(ceil(Director.pitidos_restante)))
+		lineas.append(Textos.UI_CAM3_PITIDOS_S % int(ceil(Director.pitidos_restante)))
 		claves["pitidos"] = true
 	if Director.parpadeo_pendiente:
-		lineas.append("Parpadeo pend.")
+		lineas.append(Textos.UI_PARPADEO_PEND)
 		claves["parpadeo"] = true
 	if Director.viento_activo():
-		lineas.append("Oficina viento")
+		lineas.append(Textos.UI_OFICINA_VIENTO)
 		claves["viento"] = true
 	for id in EstadoJuego.visibles:
-		lineas.append("Dato visible %s %ds" % [DONDE_DATO.get(id, ""), int(ceil(EstadoJuego.visibles[id]))])
+		lineas.append(Textos.UI_DATO_VISIBLE_S % [DONDE_DATO.get(id, ""), int(ceil(EstadoJuego.visibles[id]))])
 	if Director.glifo_recepcion_visible():
-		lineas.append("Dato visible %s %ds" % [DONDE_DATO.get("sombra", ""), int(ceil(Director.glifo_restante))])
+		lineas.append(Textos.UI_DATO_VISIBLE_S % [DONDE_DATO.get("sombra", ""), int(ceil(Director.glifo_restante))])
 	if Director.manchas_viento_visibles():
-		lineas.append("Dato visible %s %ds" % [DONDE_DATO.get("viento", ""), int(ceil(Director.viento_manchas_restante))])
+		lineas.append(Textos.UI_DATO_VISIBLE_S % [DONDE_DATO.get("viento", ""), int(ceil(Director.viento_manchas_restante))])
 	if lineas.is_empty():
-		lineas.append("Sin actividad")
+		lineas.append(Textos.UI_SIN_ACTIVIDAD)
 	_senales.text = "\n".join(lineas)
 	# Señal nueva = alguna clave que no estaba en el fotograma anterior
 	var nueva := false
@@ -874,6 +875,36 @@ func flash_blanco(texto: String) -> void:
 	t.tween_interval(0.7)                                  # blanco pleno
 	t.tween_property(blanco, "modulate:a", 0.0, 1.3)       # y se funde con la vista normal (≈ 2 s en total)
 	t.parallel().tween_property(frase, "modulate:a", 0.0, 0.7).set_delay(0.6)   # el texto aguanta algo más que el blanco pleno
+	t.tween_callback(func():
+		if is_instance_valid(capa):
+			capa.queue_free())
+
+
+## Ataque sobrevivido: pantalla en negro con una doble exhalación («aah») y vuelta a la normalidad con parpadeos. Dura 2,5 s en total.
+var _capa_ataque: CanvasLayer
+
+
+func ataque_negro() -> void:
+	if _capa_ataque != null and is_instance_valid(_capa_ataque):
+		return
+	_capa_ataque = CanvasLayer.new()
+	_capa_ataque.layer = layer + 3   # por encima de todo: tapa también el detector y los botones
+	add_child(_capa_ataque)
+	var negro := ColorRect.new()
+	negro.color = Color(0, 0, 0, 1)
+	negro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	negro.mouse_filter = Control.MOUSE_FILTER_STOP
+	_capa_ataque.add_child(negro)
+	Sonido.reproducir("aliento_ataque", 3.0)
+	var capa := _capa_ataque
+	var t := create_tween()
+	t.tween_interval(1.2)                                       # negro con el rugido
+	for i in 5:                                                 # vuelve con parpadeos (0,9 s)
+		t.tween_callback(func(): negro.modulate.a = 0.0)
+		t.tween_interval(0.08)
+		t.tween_callback(func(): negro.modulate.a = 1.0)
+		t.tween_interval(0.10)
+	t.tween_property(negro, "modulate:a", 0.0, 0.4)             # y se funde con la vista normal (2,5 s en total)
 	t.tween_callback(func():
 		if is_instance_valid(capa):
 			capa.queue_free())

@@ -421,7 +421,7 @@ func _initialize() -> void:
 	var salas = load("res://scripts/nucleo/datos_salas.gd")
 	comprobar(salas.volver_a("pasillo") == "recepcion" and salas.volver_a("vigilancia") == "pasillo", "volver desde pasillo y vigilancia")
 	comprobar(salas.volver_a("laboratorio") == "pasillo" and salas.volver_a("oficina") == "laboratorio", "volver desde laboratorio y oficina")
-	comprobar(salas.volver_a("recepcion") == "" and salas.volver_a("habitacion_secreta") == "" and salas.volver_a("pasillo_alterado") == "", "sin vuelta atrás en el inicio, la habitación y el pasillo alterado")
+	comprobar(salas.volver_a("recepcion") == "recepcion_reverso" and salas.volver_a("habitacion_secreta") == "" and salas.volver_a("pasillo_alterado") == "", "en la recepción Volver da la vuelta; sin vuelta atrás en la habitación y el pasillo alterado")
 
 	print("== Libreta de objetivos y detector de señales")
 	var interfaz = root.get_node("Interfaz")
@@ -973,7 +973,7 @@ func _initialize() -> void:
 	pc._elegir("3")
 	comprobar(pc._boton_nota.visible, "con la CAM 3 aparece la hoja bajo el monitor")
 	pc._abrir_nota()
-	comprobar(pc._papel_nota.visible and pc._texto_nota.text.contains("No sé de quién es esta letra") and not pc._texto_nota.text.contains("pitidos"), "la nota se lee sin la pista fuera del modo 1 / sin pedir el glifo")
+	comprobar(pc._papel_nota.visible and pc._texto_nota.text.contains("Llevé la cuenta de mi último turno") and not pc._texto_nota.text.contains("esta letra") and not pc._texto_nota.text.contains("pitidos"), "la nota se lee sin la pista fuera del modo 1 / sin pedir el glifo; «No sé de quién es esta letra» es de Alicia (subtítulo), no del papel")
 	pc._elegir("2")
 	comprobar(not pc._papel_nota.visible and not pc._boton_nota.visible, "al cambiar de cámara se cierra la hoja")
 	pc.cerrar()

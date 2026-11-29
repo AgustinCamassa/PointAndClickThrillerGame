@@ -11,6 +11,7 @@ signal advertencia_iniciada
 signal advertencia_terminada(sobrevivio: bool)
 signal mensaje(texto: String)
 signal jugador_muerto
+signal ataque_sobrevivido   # la silueta de la ventana o la entidad de los pasos alcanzó al jugador y sobrevive: pantalla en negro con rugido
 signal pitidos_cambiados(activo: bool)
 signal parpadeo_cambiado(activo: bool)
 signal apagon_cambiado(activo: bool)
@@ -64,11 +65,14 @@ const OCULTARSE_NECESARIO := 5.0         # segundos continuos que hay que manten
 ## Seis anomalías. Reportables (menú de Vigilancia): cuadro, mancha y voz. Ambientales: pitidos, silueta, parpadeo.
 ## Dan un glifo: cuadro (laboratorio), mancha (pasillo), silueta (recepción) y pitidos (cámara 3).
 const TIPOS := ["cuadro", "mancha", "voz", "pitidos", "silueta", "parpadeo"]
+## Textos al entrar en el laboratorio con una anomalía del cuadro activa (uno al azar).
+const LAB_ENTRADA_REAL := [Textos.EVENTO_ALGO_NO_CUADRA_EN_EL, Textos.EVENTO_HAY_ALGO_DISTINTO_EN_EL, Textos.EVENTO_EL_LABORATORIO_ESTA_MAS_FRIO]
+const LAB_ENTRADA_FALSA := [Textos.EVENTO_EL_LABORATORIO_ESTA_IGUAL_QUE, Textos.EVENTO_NADA_HA_CAMBIADO_EN_EL, Textos.EVENTO_EL_CUADRO_ESTA_COMO_SIEMPRE]
 const RECURRENTES := ["cuadro", "mancha"]   # si se ignoran siguen ahí, pero pueden volver para resolverse
 const DESCRIPCION := {
-	"cuadro": "Anomalía visual · CAM 1 (Laboratorio)",
-	"mancha": "Anomalía visual · CAM 2 (Pasillo)",
-	"voz": "Anomalía de audio · CAM 3 (sin señal)",
+	"cuadro": Textos.EVENTO_ANOMALIA_VISUAL_CAM_1_LABORATORIO,
+	"mancha": Textos.EVENTO_ANOMALIA_VISUAL_CAM_2_PASILLO,
+	"voz": Textos.EVENTO_ANOMALIA_DE_AUDIO_CAM_3,
 }
 const FRAGMENTO_DE := {"cuadro": "retrato", "mancha": "mancha"}
 ## Anomalía que da cada glifo (el 5º tiene su propia anomalía, fuera de la bolsa).
@@ -551,7 +555,7 @@ func iniciar_apagon() -> void:
 	apagon_restante = float(EstadoJuego.cfg("apagon_duracion"))
 	apagon_aviso = 0.0
 	Sonido.reproducir("apagon_inicio")
-	mensaje.emit("Se ha ido la luz.")
+	mensaje.emit(Textos.EVENTO_SE_HA_IDO_LA_LUZ)
 	apagon_cambiado.emit(true)
 
 
@@ -629,12 +633,20 @@ func _castigo_entidad() -> void:
 	Sonido.reproducir("golpe_grave")
 	if EstadoJuego.muertes > 0:
 		if EstadoJuego.absorber_golpe():
-			mensaje.emit("La silueta cruzó el cristal. Esta vez no me alcanzó.")
+			mensaje.emit(Textos.EVENTO_LA_SILUETA_CRUZO_EL_CRISTAL)
 		else:
 			morir()
 	else:
 		EstadoJuego.sumar_compatibilidad(ENTIDAD_PENALIZA_PREVIA if EstadoJuego.silueta_en_rodaje() else ENTIDAD_PENALIZA)
-		mensaje.emit("La silueta cruzó el cristal. Algo me atravesó.")
+		mensaje.emit(Textos.EVENTO_LA_SILUETA_CRUZO_EL_CRISTAL_2)
+	_ataque_sobrevivido()
+
+
+## Si tras el ataque el jugador sigue vivo (inmunidad del cuadro, primera partida o el modo 1) se lanza el negro con rugido;
+## si el ataque lo mata no se emite nada y sigue la fase de muerte normal (game over o segunda partida).
+func _ataque_sobrevivido() -> void:
+	if EstadoJuego.jugando:
+		ataque_sobrevivido.emit()
 
 
 func _actualizar_pitidos(delta: float) -> void:
@@ -657,7 +669,7 @@ func _actualizar_parpadeo(delta: float) -> void:
 			EstadoJuego.sumar_compatibilidad(PENALIZA_IGNORAR)
 		Sonido.reproducir("golpe_grave")
 		Sonido.reproducir("estatica_breve")
-		mensaje.emit("Las luces de Vigilancia parpadean. No hay forma de evitarlo.")
+		mensaje.emit(Textos.EVENTO_LAS_LUCES_DE_VIGILANCIA_PARPADEAN)
 		parpadeo_cambiado.emit(true)
 	if parpadeo_restante > 0.0:
 		parpadeo_restante -= delta
@@ -813,12 +825,12 @@ func forzar(tipo: String) -> void:
 ## Salen una vez por partida, con la primera anomalía que cumple la condición. No hay texto flotante en pantalla.
 ##  - Modo 1: «Sabes lo que haces» + «aquí».   Modo 2: «No haces lo que» + «quieres».
 ##    Solo si la partida empieza tras una muerte previa, la anomalía es la del pasillo central (la mancha, real: una falsa alarma no la gasta) y la compatibilidad es de 80 % o más.
-##  - Modo 3: «No eres quien crees» + «ser», siempre, en la primera anomalía.
+##  - Modo 3: no sale aquí. Al pedir el 3.er glifo (EstadoJuego.solicitar) se revela «No eres quien crees» + «ser».
 ##  (Frase oculta con las palabras del cuadro, modo 1 -> 2 -> 3: «AQUÍ QUIERES SER».)
 func _acusacion(tipo: String, real := true) -> void:
 	if EstadoJuego.mensaje_sangre_visto or not EstadoJuego.jugando:
 		return
-	if EstadoJuego.modo != 3 and not (EstadoJuego.sangre_activa and tipo == "mancha" and real and EstadoJuego.compatibilidad >= 80.0):
+	if not (EstadoJuego.sangre_activa and tipo == "mancha" and real and EstadoJuego.compatibilidad >= 80.0):
 		return
 	EstadoJuego.mensaje_sangre_visto = true
 	EstadoJuego.palabra_cuadro_visible = true
@@ -827,11 +839,9 @@ func _acusacion(tipo: String, real := true) -> void:
 
 ## Fondo macabro del pasillo que toca (placas de las puertas):
 ##  - Sin acusación: placas rasguñadas (modos 1 y 2).  Modo 1: SABES · LO · QUE · HACES.  Modo 2: NO · HACES · LO · QUE.
-##  - Modo 3: carteles normales antes de la primera anomalía; después NO · ERES · QUIEN · CREES; al solicitar el 3.er glifo, SABES · LO · QUE · PASÓ.
+##  - Modo 3: placas ilegibles (rasguñadas) hasta el 3.er glifo; después NO · ERES · QUIEN · CREES.
 func nombre_pasillo_macabro() -> String:
 	if invertido():
-		if EstadoJuego.solicitados >= 3:
-			return "pasillo_macabro_m3"
 		return "pasillo_macabro_m3_eres" if EstadoJuego.palabra_cuadro_visible else "pasillo_macabro_m3_previo"
 	if EstadoJuego.mensaje_sangre_visto:
 		return "pasillo_macabro_haces" if EstadoJuego.modo == 1 else "pasillo_macabro_quieres"
@@ -849,8 +859,6 @@ func sprite_palabra_cuadro() -> String:
 
 
 func _crear(tipo: String) -> void:
-	if EstadoJuego.modo == 3:
-		_acusacion(tipo)   # modo 3: con la primera anomalía, sea cual sea (aunque luego no tenga evento propio)
 	# Modo 3: el contador de la sombra avanza con cada anomalía (con SOMBRA_SOLO_VIGILANCIA, solo estando en Vigilancia).
 	if not SOMBRA_SOLO_VIGILANCIA or EstadoJuego.sala_actual == "vigilancia":
 		anomalias_desde_sombra += 1
@@ -876,9 +884,9 @@ func _crear(tipo: String) -> void:
 		Sonido.reproducir("alerta_terminal")
 	if tipo == "voz":
 		Sonido.reproducir("susurro_terminal")
-		mensaje.emit("La cámara 3 sigue sin señal, pero el altavoz susurra.")
+		mensaje.emit(Textos.EVENTO_LA_CAMARA_3_SIGUE_SIN)
 	else:
-		mensaje.emit("El terminal ha registrado una señal.")
+		mensaje.emit(Textos.EVENTO_EL_TERMINAL_HA_REGISTRADO_UNA)
 	evento_iniciado.emit(e)
 
 
@@ -888,7 +896,7 @@ func _aparece_pitidos() -> void:
 	pitidos_glifo_falso = _glifo_falso(EstadoJuego.glifo_de("pitidos"))   # siempre distinto del real
 	if not EstadoJuego.tiene_detector:   # con el detector, el aviso lo da él (LEDs y pitido)
 		Sonido.reproducir("alerta_terminal")
-	mensaje.emit("La cámara 3 emite pitidos.")
+	mensaje.emit(Textos.EVENTO_LA_CAMARA_3_EMITE_PITIDOS)
 	pitidos_cambiados.emit(true)
 
 
@@ -897,7 +905,7 @@ func pitidos_oidos() -> void:
 	if not pitidos_escuchados:
 		pitidos_escuchados = true
 		if EstadoJuego.armado("pitidos"):
-			mensaje.emit("He contado los pitidos.")
+			mensaje.emit(Textos.EVENTO_HE_CONTADO_LOS_PITIDOS)
 
 
 ## Segundos de cada fase de la entidad: la base del modo, acortada un 8 % por cada reaparición (mínimo 65 %).
@@ -957,9 +965,9 @@ func _resolver(e: Evento, como: String) -> void:
 			resultado = "acierto"
 			fijas.erase(e.tipo)
 			if FRAGMENTO_DE.has(e.tipo) and not EstadoJuego.revelar(FRAGMENTO_DE[e.tipo]):
-				mensaje.emit("Anomalía registrada. El terminal del laboratorio no esperaba ese dato.")
+				mensaje.emit(Textos.EVENTO_ANOMALIA_REGISTRADA_EL_TERMINAL_DEL)
 			else:
-				mensaje.emit("Anomalía registrada. Eso era real.")
+				mensaje.emit(Textos.EVENTO_ANOMALIA_REGISTRADA_ESO_ERA_REAL)
 			Sonido.reproducir("confirmacion")
 		else:
 			EstadoJuego.falsas_alarmas += 1
@@ -989,11 +997,11 @@ func _ignorada(e: Evento) -> void:
 	var texto := ""
 	match e.tipo:
 		"cuadro":
-			texto = "Era real. El cuadro del laboratorio se queda torcido."
+			texto = Textos.EVENTO_ERA_REAL_EN_EL_CUADRO
 		"mancha":
-			texto = "Era real. Lo del pasillo se queda."
+			texto = Textos.EVENTO_ERA_REAL_LO_DEL_PASILLO
 		"voz":
-			texto = "Era real. El susurro de la cámara 3 se queda."
+			texto = Textos.EVENTO_ERA_REAL_EL_SUSURRO_DE
 	mensaje.emit(texto)
 	Sonido.reproducir("error_terminal")
 
@@ -1001,12 +1009,12 @@ func _ignorada(e: Evento) -> void:
 func _texto_falsa_alarma(e: Evento) -> String:
 	match e.tipo:
 		"cuadro":
-			return "Falsa alarma: el cuadro estaba recto."
+			return Textos.EVENTO_FALSA_ALARMA_EN_EL_CUADRO
 		"mancha":
-			return "Falsa alarma: el pasillo estaba igual."
+			return Textos.EVENTO_FALSA_ALARMA_EL_PASILLO_ESTABA
 		"voz":
-			return "Falsa alarma: no había ningún susurro."
-	return "Falsa alarma."
+			return Textos.EVENTO_FALSA_ALARMA_NO_HABIA_NINGUN
+	return Textos.EVENTO_FALSA_ALARMA
 
 
 func _tras_error() -> void:
@@ -1024,32 +1032,43 @@ func entrar_sala(id: String) -> void:
 			var m := evento_de("mancha")
 			if m != null:
 				if m.real:
-					m.pista = "Pasillo comprobado: algo ha cambiado."
-					mensaje.emit("Algo ha cambiado en el pasillo. Las paredes ya no son las mismas.")
+					m.pista = Textos.EVENTO_PASILLO_COMPROBADO_ALGO_HA_CAMBIADO
+					mensaje.emit(Textos.EVENTO_ALGO_HA_CAMBIADO_EN_EL)
 				else:
-					m.pista = "Pasillo comprobado: está igual."
-					mensaje.emit("El pasillo está igual que siempre.")
+					m.pista = Textos.EVENTO_PASILLO_COMPROBADO_ESTA_IGUAL
+					mensaje.emit(Textos.EVENTO_EL_PASILLO_ESTA_IGUAL_QUE)
 			elif fijas.has("mancha"):
-				mensaje.emit("Lo del pasillo sigue ahí.")
+				mensaje.emit(Textos.EVENTO_LO_DEL_PASILLO_SIGUE_AHI)
 		"oficina":
 			if EstadoJuego.quinto_disponible() and not EstadoJuego.armado("viento"):
-				mensaje.emit("Aquí no pasa nada. Falta pedir el último dato al terminal.")
+				mensaje.emit(Textos.EVENTO_AQUI_NO_PASA_NADA_FALTA)
 			# La oficina da al pasillo de la habitación 5: el sonido de la cámara 3 se comprueba aquí.
 			var v := evento_de("voz")
 			if v != null:
 				if v.real:
-					v.pista = "Oficina comprobada: se oye un susurro al otro lado del cristal."
-					mensaje.emit("Un susurro atraviesa el cristal.")
+					v.pista = Textos.EVENTO_OFICINA_COMPROBADA_SE_OYE_UN
+					mensaje.emit(Textos.EVENTO_UN_SUSURRO_ATRAVIESA_EL_CRISTAL)
 					Sonido.reproducir("susurro_pasillo")
 				else:
-					v.pista = "Oficina comprobada: silencio."
-					mensaje.emit("La oficina está en silencio.")
+					v.pista = Textos.EVENTO_OFICINA_COMPROBADA_SILENCIO
+					mensaje.emit(Textos.EVENTO_LA_OFICINA_ESTA_EN_SILENCIO)
 			elif fijas.has("voz"):
-				mensaje.emit("El susurro sigue ahí, muy bajo.")
+				mensaje.emit(Textos.EVENTO_EL_SUSURRO_SIGUE_AHI_MUY)
 		"laboratorio":
+			## Al entrar, como en el pasillo: un texto del estado de la sala, al azar. Las frases sobre el cuadro al mirarlo son de comprobar_cuadro().
 			var c := evento_de("cuadro")
 			if c != null:
-				c.pista = "Laboratorio comprobado: el cuadro ha cambiado." if c.real else "Laboratorio comprobado: el cuadro está igual."
+				var lista: Array = LAB_ENTRADA_REAL if c.real else LAB_ENTRADA_FALSA
+				mensaje.emit(lista[rng.randi() % lista.size()])
+			elif fijas.has("cuadro"):
+				mensaje.emit(Textos.EVENTO_LO_DEL_LABORATORIO_SIGUE_AHI)
+
+
+## Al pulsar el cuadro del laboratorio: deja la pista en la anomalía del cuadro, si la hay (el texto del clic lo muestra el escenario).
+func comprobar_cuadro() -> void:
+	var c := evento_de("cuadro")
+	if c != null:
+		c.pista = Textos.EVENTO_LABORATORIO_COMPROBADO_YA_NO_POSAN if c.real else Textos.EVENTO_LABORATORIO_COMPROBADO_LAS_SEIS_FIGURAS
 
 
 # --- Entidad ------------------------------------------------------------------------------
@@ -1062,7 +1081,7 @@ func _esquivar_entidad_saliendo() -> void:
 	entidad_doble = true
 	if not EstadoJuego.silueta_en_rodaje():   # en el rodaje no insiste: sigue saliendo una de cada 2 rondas
 		bolsa.insert(rng.randi_range(0, bolsa.size()), "silueta")
-	mensaje.emit("Aparté la vista. La silueta ya no está en la ventana.")
+	mensaje.emit(Textos.EVENTO_APARTE_LA_VISTA_LA_SILUETA)
 	Sonido.reproducir("golpe_grave")
 
 
@@ -1128,7 +1147,7 @@ func _terminar_advertencia(sobrevivio: bool) -> void:
 			proximo_aviso = rng.randf_range(25.0, 35.0)
 		else:
 			proximo_aviso = rng.randf_range(45.0, 60.0)
-		mensaje.emit("Pasó de largo.")
+		mensaje.emit(Textos.EVENTO_PASO_DE_LARGO)
 	advertencia_terminada.emit(sobrevivio)
 	if sobrevivio:
 		return
@@ -1136,11 +1155,13 @@ func _terminar_advertencia(sobrevivio: bool) -> void:
 		# Modo 1: la sombra no mata; suma compatibilidad (y se muere al llegar al 100 %).
 		EstadoJuego.sumar_compatibilidad(EstadoJuego.cfg("suma_sombra"))
 		proximo_aviso = rng.randf_range(20.0, 30.0)
-		mensaje.emit("La sombra me atraviesa.")
+		mensaje.emit(Textos.EVENTO_LA_SOMBRA_ME_ATRAVIESA)
 		Sonido.reproducir("golpe_grave")
+		_ataque_sobrevivido()
 	elif EstadoJuego.absorber_golpe():
 		proximo_aviso = rng.randf_range(20.0, 30.0)   # la inmunidad del cuadro perdona la sombra
-		mensaje.emit("Pasó de largo.")
+		mensaje.emit(Textos.EVENTO_PASO_DE_LARGO)
+		_ataque_sobrevivido()
 	else:
 		morir()
 

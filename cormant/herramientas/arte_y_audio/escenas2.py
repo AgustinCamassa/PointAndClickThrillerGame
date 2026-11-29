@@ -68,9 +68,9 @@ def oficina():
     # puerta roja al laboratorio (izquierda)
     puerta(c, 7, 95, 27, 60, ROJO)
     c.rect(5, 90, 31, 4, (60, 30, 30))
-    # tablero INCIDENTE 14-B
+    # tablero (sin texto de caso)
     c.rect(45, 38, 59, 46, (70, 54, 40)); c.rect(47, 40, 55, 42, (150, 112, 76)); c.ruido(47, 40, 55, 42, 0.15, 0.2)
-    c.rect(49, 43, 40, 29, (225, 222, 208)); c.texto_px(51, 46, "INCIDENTE", (160, 30, 30)); c.texto_px(51, 54, "14-B", (50, 40, 40), 2)
+    c.rect(49, 43, 40, 29, (225, 222, 208)); 
     lineas_texto(c, 51, 63, 22, 2, (120, 120, 120), 3, 5)
     c.poli([(49, 72), (89, 72), (84, 76), (78, 72), (70, 77), (62, 72), (55, 76)], (225, 222, 208))   # borde arrancado
     c.rect(92, 46, 9, 11, (220, 210, 150)); c.rect(92, 60, 9, 12, (200, 215, 225))

@@ -17,7 +17,7 @@ var _bloqueado := false
 static func crear() -> PanelPin:
 	var p := PanelPin.new()
 	p.es_ordenador = true
-	p.titulo = "Puerta de Vigilancia"
+	p.titulo = Textos.PANEL_PUERTA_DE_VIGILANCIA
 	return p
 
 
@@ -45,7 +45,7 @@ func _construir() -> void:
 			if v == -2:
 				continue
 			var b := Button.new()
-			b.text = "Borrar" if v == -1 else str(v)
+			b.text = Textos.PANEL_BORRAR if v == -1 else str(v)
 			b.position = Vector2(504 + k * 88, 220 + f * 76)
 			b.size = Vector2(80, 64)
 			b.add_theme_font_size_override("font_size", 24 if v >= 0 else 17)

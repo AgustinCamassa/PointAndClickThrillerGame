@@ -12,7 +12,7 @@ var _texto_nota: Label
 static func crear() -> PanelCamaras:
 	var p := PanelCamaras.new()
 	p.es_ordenador = true
-	p.titulo = "Terminal de vigilancia"
+	p.titulo = Textos.SALA_TERMINAL_DE_VIGILANCIA
 	return p
 
 
@@ -40,7 +40,7 @@ func _construir() -> void:
 		_botones[id] = b
 	# Hoja pegada bajo el monitor de la CAM 3: solo se ve con esa cámara elegida.
 	_boton_nota = Button.new()
-	_boton_nota.text = "Hoja bajo el monitor"
+	_boton_nota.text = Textos.PANEL_HOJA_BAJO_EL_MONITOR
 	_boton_nota.position = Vector2(132, 486)
 	_boton_nota.size = Vector2(200, 32)
 	_boton_nota.visible = false
@@ -49,7 +49,7 @@ func _construir() -> void:
 	_papel_nota = ColorRect.new()
 	_papel_nota.color = Color(0.86, 0.82, 0.7)
 	_papel_nota.position = Vector2(240, 100)
-	_papel_nota.size = Vector2(800, 440)
+	_papel_nota.size = Vector2(800, 340)   # termina antes del subtítulo (y 446)
 	_papel_nota.visible = false
 	_papel_nota.gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventMouseButton and ev.pressed:
@@ -59,7 +59,7 @@ func _construir() -> void:
 	_texto_nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texto_nota.custom_minimum_size = Vector2(720, 0)
 	_texto_nota.position = Vector2(40, 30)
-	_texto_nota.size = Vector2(720, 380)
+	_texto_nota.size = Vector2(720, 280)
 	_texto_nota.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_texto_nota.add_theme_color_override("font_color", Color(0.1, 0.08, 0.06))
 	_texto_nota.add_theme_font_size_override("font_size", 20)
@@ -71,6 +71,7 @@ func _abrir_nota() -> void:
 	_texto_nota.text = Textos.nota_tecnico(EstadoJuego.pista_pitidos())
 	_papel_nota.visible = true
 	Sonido.reproducir("papel")
+	Interfaz.mensaje(Textos.NOTA_TECNICO_ALICIA, 4.0)   # lo dice Alicia al leerla: va como subtítulo, fuera del papel
 
 
 func _elegir(id: String) -> void:

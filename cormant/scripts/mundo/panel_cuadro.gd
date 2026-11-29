@@ -8,7 +8,7 @@ var macabro := false
 static func crear(macabro_: bool) -> PanelCuadro:
 	var p := PanelCuadro.new()
 	p.macabro = macabro_
-	p.titulo = "Cuadro"
+	p.titulo = Textos.SALA_CUADRO
 	return p
 
 
