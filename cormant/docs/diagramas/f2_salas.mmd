@@ -1,0 +1,22 @@
+flowchart TD
+    R["Recepción<br/>ordenador 1: sesión y correo con el PIN<br/>ordenador 2: glifo de la silueta"]
+    RR["Recepción reverso<br/>libreta: ayuda oculta"]
+    PA["Pasillo<br/>cuadro: ayuda oculta"]
+    V["Vigilancia<br/>monitores, notas, archivero, ventana"]
+    L["Laboratorio<br/>terminal de glifos, cuadro"]
+    O["Oficina<br/>ventana al pasillo secreto, traslados"]
+    H["Habitación secreta<br/>solo tras la 1.ª muerte"]
+    PAL["Pasillo alterado"]
+
+    R -- "puerta" --> PA
+    R <-- "Volver" --> RR
+    PA -- "puerta de Vigilancia<br/>pide PIN la primera vez" --> V
+    PA -- "puerta del laboratorio<br/>pide la tarjeta" --> L
+    L -- "puerta" --> O
+    V -. "archivero da la tarjeta" .-> L
+    H -- "puerta morada" --> PAL
+    PAL -- "puerta azul" --> O
+    V -- "Volver" --> PA
+    L -- "Volver" --> PA
+    O -- "Volver" --> L
+    PA -- "Volver" --> R

@@ -1,4 +1,4 @@
-"""Genera PUNTOS y LINEAS de scripts/nucleo/glifos.gd a partir de posiciones reales (AR/Dec J2000) de las estrellas.
+"""Genera PUNTOS y LINEAS de scripts/datos/glifos.gd a partir de posiciones reales (AR/Dec J2000) de las estrellas.
 Seis constelaciones con 4, 5, 6, 7, 8 y 9 estrellas (la cantidad la da el número de pitidos de la CAM 3).
 Proyección tangente centrada en la constelación, con el este a la izquierda como en el cielo; se normaliza a la caja unitaria.
 Uso: python3 constelaciones.py   (imprime el bloque GDScript; con --escribir lo vuelca en glifos.gd)"""
@@ -78,7 +78,7 @@ def generar():
 if __name__ == "__main__":
     p, l = generar()
     if "--escribir" in sys.argv:
-        ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts", "nucleo", "glifos.gd")
+        ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts", "datos", "glifos.gd")
         s = open(ruta).read()
         s = re.sub(r"const PUNTOS := \{.*?\n\}\n", lambda m: p, s, flags=re.S)
         s = re.sub(r"const LINEAS := \{.*?\n\}\n", lambda m: l, s, flags=re.S)

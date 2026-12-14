@@ -1,9 +1,7 @@
 class_name ZonaPoligono
 extends Button
-## Zona clicable con forma de polígono (puertas y objetos en perspectiva).
-## Solo responde al ratón dentro del polígono. Con fondo real es invisible y se insinúa al pasar el ratón.
 
-var poligono := PackedVector2Array()      # coordenadas locales
+var poligono := PackedVector2Array()
 var insinuar := false
 
 

@@ -1,0 +1,16 @@
+flowchart TD
+    A["Terminal del laboratorio, ARCHIVOS<br/>cinco casillas, siempre de izquierda a derecha"]
+    B["Solicitar el siguiente glifo<br/>EstadoJuego.solicitar"]
+    C["Cada glifo tiene su anomalía<br/>mancha, cuadro, silueta, pitidos, viento"]
+    D["Al resolverse esa anomalía el glifo queda<br/>revelado y visible 30 s"]
+    E["Elegir con las flechas entre los 6 glifos<br/>de la paleta y pulsar Confirmar"]
+    F{"¿Es el glifo correcto?"}
+    G["EstadoJuego.confirmar<br/>se muestra su historia"]
+    H["Director.glifo_erroneo<br/>penaliza según el modo, bloquea el terminal<br/>y reinicia la secuencia"]
+    I{"¿Están los 5 confirmados?"}
+    J["secuencia_aceptada<br/>el escenario abre el documento final"]
+    A --> B --> C --> D --> E --> F
+    F -- sí --> G --> I
+    F -- no --> H --> A
+    I -- no --> A
+    I -- sí --> J

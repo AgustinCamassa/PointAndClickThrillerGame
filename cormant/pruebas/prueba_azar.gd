@@ -1,7 +1,8 @@
 extends SceneTree
-## Bot aleatorio: juega ~6 min simulados por partida (2 partidas por modo) con acciones al azar y busca errores de script.
-## xvfb-run -a godot --path . --script res://pruebas/prueba_azar.gd   (tarda ~1,5 min; no debe aparecer ningún SCRIPT ERROR)
+
 var ACCIONES := 0
+
+
 func _initialize() -> void:
 	await process_frame
 	var estado = root.get_node("EstadoJuego")

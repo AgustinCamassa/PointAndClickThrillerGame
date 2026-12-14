@@ -1,0 +1,26 @@
+flowchart TD
+    N["Director._crear tipo<br/>cuadro, mancha o voz<br/>real 60 % o falsa 40 %"]
+    S["Señal en el detector con cuenta atrás"]
+    Q{"¿Qué hace el jugador?"}
+    R["Reportar"]
+    D["Descartar"]
+    X["Caduca"]
+    V["Verificar en persona<br/>entrar en la sala o pulsar el cuadro"]
+    RR{"¿Era real?"}
+    DD{"¿Era real?"}
+    OK["Acierto: sin castigo<br/>y se revela el glifo asociado"]
+    FA["Falsa alarma: +5 %<br/>8 s de bloqueo y 10 s de gracia"]
+    IG["Ignorada: +10 %<br/>la anomalía queda fija<br/>10 s de gracia"]
+    OD["Descarte correcto: sin castigo"]
+    N --> S --> Q
+    Q --> R
+    Q --> D
+    Q --> X
+    Q -. "información" .-> V
+    R --> RR
+    RR -- sí --> OK
+    RR -- no --> FA
+    D --> DD
+    DD -- sí --> IG
+    DD -- no --> OD
+    X --> DD

@@ -1,6 +1,5 @@
 extends SceneTree
-## Guarda capturas de cada sala (necesita pantalla; con xvfb-run sirve en servidores).
-## godot --path . --script res://pruebas/capturas.gd -- <carpeta_salida>
+
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -16,7 +15,6 @@ func _initialize() -> void:
 		escena._mostrar_sala(sala)
 		await create_timer(0.5).timeout
 		root.get_viewport().get_texture().get_image().save_png("%s/sala_%s.png" % [salida, sala])
-	# Correo roto de la recepción y teclado del PIN
 	escena._mostrar_sala("recepcion")
 	await create_timer(0.3).timeout
 	escena._funcion("pc_correo")
@@ -36,7 +34,6 @@ func _initialize() -> void:
 	escena._panel_abierto.cerrar()
 	estado.vigilancia_abierta = true
 	await create_timer(0.2).timeout
-	# Apagón: oscuridad, detector con error y todas las luces encendidas
 	estado.tiene_detector = true
 	root.get_node("Interfaz")._detector.visible = true
 	escena._mostrar_sala("vigilancia")
@@ -57,13 +54,11 @@ func _initialize() -> void:
 	estado.tiene_detector = false
 	root.get_node("Interfaz")._detector.visible = false
 	await create_timer(0.5).timeout
-	# Tras morir: a los 3 s Alicia se incorpora (fondo "sentada")
 	estado.muertes = 1
 	escena._mostrar_sala("habitacion_secreta")
 	await create_timer(3.6).timeout
 	root.get_viewport().get_texture().get_image().save_png("%s/sala_habitacion_secreta_sentada.png" % salida)
 	estado.muertes = 0
-	# Primer clic en las cámaras: se consigue el detector
 	escena._mostrar_sala("vigilancia")
 	await create_timer(0.4).timeout
 	escena._abrir_panel("camaras")
@@ -73,7 +68,6 @@ func _initialize() -> void:
 	await create_timer(0.4).timeout
 	escena._panel_abierto.cerrar()
 	await create_timer(0.3).timeout
-	# HUD nuevo: libreta abierta, mensaje sobre los botones, señales en el detector, pausa
 	escena._mostrar_sala("vigilancia")
 	director.forzar("cuadro")
 	director.forzar("mancha")
@@ -95,7 +89,6 @@ func _initialize() -> void:
 	director.eventos.clear()
 	director.pitidos_restante = 0.0
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
-	# Anomalías nuevas en las salas
 	for i in 2:
 		estado.solicitar()
 		estado.confirmar(i, estado.glifos[i])
@@ -140,7 +133,6 @@ func _initialize() -> void:
 	director.parpadeo_restante = 0.0
 	director.eventos.clear()
 	director.pitidos_restante = 0.0
-	# paneles
 	escena._mostrar_sala("vigilancia")
 	director.forzar("cuadro")
 	director.evento_de("cuadro").real = true
@@ -172,7 +164,6 @@ func _initialize() -> void:
 	root.get_viewport().get_texture().get_image().save_png("%s/panel_camara_3_a.png" % salida)
 	await create_timer(0.23).timeout
 	root.get_viewport().get_texture().get_image().save_png("%s/panel_camara_3_b.png" % salida)
-	# Cámara 3 con los pitidos: solo suenan, no se dibuja nada
 	director.eventos.clear()
 	director.forzar("pitidos")
 	for k in 5:
@@ -197,7 +188,6 @@ func _initialize() -> void:
 	root.get_viewport().get_texture().get_image().save_png("%s/panel_ventana_secreta.png" % salida)
 	escena._panel_abierto.cerrar()
 	await create_timer(0.2).timeout
-	# Último glifo: viento y manchas que dibujan Andrómeda en el pasillo de la sala 5
 	for i in 4:
 		estado.solicitar()
 		estado.confirmar(i, estado.glifos[i])
@@ -237,7 +227,6 @@ func _initialize() -> void:
 	await create_timer(0.4).timeout
 	root.get_viewport().get_texture().get_image().save_png("%s/panel_ficha_14b.png" % salida)
 	escena._panel_abierto.cerrar()
-	# Modo 3: sombra con botón AGACHARSE
 	estado.modo_desbloqueado = 3
 	estado.modo = 3
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
@@ -262,7 +251,6 @@ func _initialize() -> void:
 	await create_timer(0.5).timeout
 	root.get_viewport().get_texture().get_image().save_png("%s/titulo.png" % salida)
 	tit1.queue_free()
-	# Estrellas: dos conseguidas y las cinco con la línea de Casiopea.
 	estado.estrellas = ["m1_bueno", "m2_malo"]
 	estado.estrella_reciente = ""
 	var tit2 = load("res://escenas/titulo.tscn").instantiate()
@@ -276,7 +264,6 @@ func _initialize() -> void:
 	await create_timer(0.5).timeout
 	root.get_viewport().get_texture().get_image().save_png("%s/titulo_5_estrellas.png" % salida)
 	tit3.queue_free()
-	# Final del modo 3: hoja tachada y texto de sangre.
 	estado.modo_desbloqueado = 3
 	estado.modo = 3
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true

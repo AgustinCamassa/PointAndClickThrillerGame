@@ -1,8 +1,7 @@
 extends SceneTree
-## Prueba de humo (sin pantalla): godot --headless --path . --script res://pruebas/prueba_humo.gd
-## Simula el paso del tiempo llamando a los _process a mano.
 
 var fallos := 0
+
 
 func comprobar(condicion: bool, texto: String) -> void:
 	if condicion:
@@ -10,6 +9,7 @@ func comprobar(condicion: bool, texto: String) -> void:
 	else:
 		fallos += 1
 		print("  FALLO  ", texto)
+
 
 func avanzar(segundos: float, paso := 0.1) -> void:
 	var estado = root.get_node("EstadoJuego")
@@ -20,11 +20,12 @@ func avanzar(segundos: float, paso := 0.1) -> void:
 		director._process(paso)
 		t += paso
 
+
 func _initialize() -> void:
 	await process_frame
 	var estado = root.get_node("EstadoJuego")
 	var director = root.get_node("Director")
-	root.get_node("Transicion").suprimir_cambios_escena = true   # las muertes simuladas no cargan la escena de muerte
+	root.get_node("Transicion").suprimir_cambios_escena = true
 	print("== Bolsa y orden de eventos")
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
 	var vistos := []
@@ -32,7 +33,6 @@ func _initialize() -> void:
 	var consecutivos := false
 	director.evento_iniciado.connect(func(e): vistos.append(e.tipo))
 	var intentos := 0
-	# Evento 'silueta' no emite evento_iniciado; seguimos por ultimo_tipo.
 	var secuencia := []
 	var t := 0.0
 	while t < 1800.0 and secuencia.size() < 30:
@@ -41,7 +41,6 @@ func _initialize() -> void:
 		if director.ultimo_tipo != "" and director.desde_ultimo < 0.15:
 			if secuencia.is_empty() or t - secuencia.back()[1] > 1.0:
 				secuencia.append([director.ultimo_tipo, t])
-		# Resolver al azar para que no se acumule todo
 		for e in director.eventos.duplicate():
 			if e.restante < 20.0:
 				if e.real: director.reportar(e)
@@ -55,7 +54,6 @@ func _initialize() -> void:
 	comprobar(tipos.size() > 3 and tipos[0] == "cuadro", "primer evento es el cuadro")
 	var repetido := false
 	for i in range(1, tipos.size()):
-		# El parpadeo puede repetirse si es lo único elegible (el límite de 15 s lo fuerza).
 		if tipos[i] == tipos[i - 1] and tipos[i] != "parpadeo": repetido = true
 	comprobar(not repetido, "nunca el mismo tipo dos veces seguidas (salvo parpadeo)")
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
@@ -204,8 +202,8 @@ func _initialize() -> void:
 	director.eventos.clear()
 	director.silueta_visible = false
 	director._crear("silueta")
-	director.detener_entidad()   # aquí se prueba la sombra de advertencia, no el golpe de la silueta
-	director._quitar_entidad()   # (sombra y entidad no atacan a la vez: la entidad ya terminó)
+	director.detener_entidad()
+	director._quitar_entidad()
 	avanzar(0.3)
 	comprobar(director.advertencia_activa and director.aviso_restante > 2.0 and director.aviso_restante <= 3.0, "modo 3: la 4.ª anomalía, en el pasillo, trae a la entidad con 3 s")
 	director.mantener(true)
@@ -224,7 +222,7 @@ func _initialize() -> void:
 	comprobar(director.advertencia_activa, "modo 3: otras 4 anomalías, otra entidad")
 	director.mantener(true)
 	avanzar(0.5)
-	director.mantener(false)    # suelta antes del segundo: se reinicia la cuenta de ocultación
+	director.mantener(false)
 	avanzar(3.0)
 	comprobar(estado.muertes == 2 and not estado.jugando, "modo 3: no mantener 1 s seguido en 2 s es game over")
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
@@ -266,11 +264,11 @@ func _initialize() -> void:
 	estado.modo_desbloqueado = 2
 	estado.modo = 2
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
-	estado.muertes = 1   # final malo (una muerte)
+	estado.muertes = 1
 	comprobar(estado.superar_modo() == 3, "el final malo del modo 2 también desbloquea el 3")
 	estado.modo_desbloqueado = 2
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
-	estado.muertes = 0   # final bueno
+	estado.muertes = 0
 	comprobar(estado.superar_modo() == 3, "el final bueno del modo 2 desbloquea el 3")
 	estado.modo = 3
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
@@ -306,7 +304,7 @@ func _initialize() -> void:
 	estado.estrellas.clear()
 	estado.cargar_progreso()
 	comprobar(estado.estrellas.size() == 5 and estado.estrellas.has("m3"), "las estrellas se guardan en disco")
-	var cons = load("res://scripts/escenas/constelacion.gd").new()
+	var cons = load("res://scripts/utilidades/constelacion.gd").new()
 	cons.configurar(["m1_bueno", "m3"])
 	comprobar(not cons.completa(), "sin las 5 no hay línea de constelación")
 	cons.configurar(estado.estrellas)
@@ -418,7 +416,7 @@ func _initialize() -> void:
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
 
 	print("== Botón Volver: sala anterior")
-	var salas = load("res://scripts/nucleo/datos_salas.gd")
+	var salas = load("res://scripts/datos/datos_salas.gd")
 	comprobar(salas.volver_a("pasillo") == "recepcion" and salas.volver_a("vigilancia") == "pasillo", "volver desde pasillo y vigilancia")
 	comprobar(salas.volver_a("laboratorio") == "pasillo" and salas.volver_a("oficina") == "laboratorio", "volver desde laboratorio y oficina")
 	comprobar(salas.volver_a("recepcion") == "recepcion_reverso" and salas.volver_a("habitacion_secreta") == "" and salas.volver_a("pasillo_alterado") == "", "en la recepción Volver da la vuelta; sin vuelta atrás en la habitación y el pasillo alterado")
@@ -447,7 +445,6 @@ func _initialize() -> void:
 	director.forzar("pitidos")
 	interfaz._refrescar_senales()
 	comprobar(interfaz._senales.text.contains("CAM1 cuadro") and interfaz._senales.text.contains("CAM3 pitidos"), "detector: lista todas las anomalías activas en un solo sitio")
-	# LEDs, aviso de señal nueva y botones propios del detector
 	director.eventos.clear()
 	director.pitidos_restante = 0.0
 	interfaz._claves_previas = {}
@@ -519,7 +516,6 @@ func _initialize() -> void:
 		ev.real = true
 		director.reportar(ev)
 		comprobar(not estado.glifo_visible(id), "%s: real pero sin solicitar no da glifo" % tipo)
-		# Se pide el glifo de esa anomalía (hay que confirmar los anteriores)
 		estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
 		for i in estado.ORDEN_FRAGMENTOS.find(id):
 			estado.solicitar()
@@ -555,7 +551,7 @@ func _initialize() -> void:
 	for intento in 60:
 		estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
 		director.bolsa = ["cuadro", "silueta", "voz", "parpadeo", "pitidos", "mancha"]
-		estado.solicitar()          # toca el pasillo → mancha
+		estado.solicitar()
 		var pos: int = director.bolsa.find("mancha")
 		if pos == 0: nunca_primera = false
 		if pos < 1 or pos > 2: siempre_2_o_3 = false
@@ -563,7 +559,7 @@ func _initialize() -> void:
 	comprobar(siempre_2_o_3, "la anomalía del glifo pedido sale segunda o tercera")
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
 	director.bolsa = ["voz", "cuadro", "mancha", "silueta", "pitidos", "parpadeo"]
-	estado.solicitar()                 # pasillo → mancha (ya en 3.ª posición), no toca el resto
+	estado.solicitar()
 	comprobar(director.bolsa[0] == "voz" and director.bolsa[2] == "mancha", "pedir un glifo no toca el resto de la bolsa")
 	director.bolsa = ["cuadro", "voz", "pitidos"]
 	director.fijas.clear()
@@ -580,9 +576,9 @@ func _initialize() -> void:
 			for i in 3:
 				estado.solicitar()
 				estado.confirmar(i, estado.glifos[i])
-			estado.solicitar()          # 4.º (pitidos) pedido y sin resolver
+			estado.solicitar()
 		else:
-			estado.solicitar()          # solo el 1.º
+			estado.solicitar()
 		comprobar(estado.pista_pitidos() == caso[2], "pista con modo %d, pitidos pedido=%s → %s" % [caso[0], str(caso[1]), str(caso[2])])
 	estado.modo = 1
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
@@ -670,7 +666,7 @@ func _initialize() -> void:
 	for i in 3:
 		estado.solicitar()
 		estado.confirmar(i, estado.glifos[i])
-	estado.solicitar()                 # 4º pedido, sin confirmar
+	estado.solicitar()
 	estado.reiniciar_terminal()
 	comprobar(estado.confirmados == 0 and estado.solicitados == 4, "tras morir: 0 introducidos, 4 siguen desbloqueados")
 	comprobar(estado.armado("mancha") and not estado.puede_solicitar(), "hay que reintroducir antes de pedir más")
@@ -754,14 +750,12 @@ func _initialize() -> void:
 	comprobar(estado.muertes == m_rec and director.glifo_recepcion_visible(), "tras esquivarla se puede entrar en la recepción sin daño")
 	avanzar(31.0)
 	comprobar(not director.glifo_recepcion_visible(), "el glifo se desvanece a los 30 s")
-	# Daño: mitad antes de pedir su glifo
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
 	estado.sala_actual = "vigilancia"
 	estado.fijar_compatibilidad(0.0)
 	director.forzar("silueta")
 	avanzar(8.0)
 	comprobar(not director.silueta_visible and is_equal_approx(estado.compatibilidad, 20.0), "sin pedir su glifo: la entidad hace 20 %")
-	# Frecuencia: una de cada 2 rondas antes de pedir el glifo, todas después
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
 	var con_silueta := 0
 	for k in 8:
@@ -782,7 +776,6 @@ func _initialize() -> void:
 	estado.solicitar()
 	comprobar(director.bolsa.has("silueta") and director.bolsa.find("silueta") in [1, 2], "al pedir su glifo, la silueta entra en la ronda en curso")
 
-	# Fuera del rodaje (modos 2 y 3, o tras reaparecer en el modo 1) la silueta va siempre a su ritmo normal
 	estado.modo_desbloqueado = 3
 	for m in [2, 3]:
 		estado.modo = m
@@ -856,7 +849,6 @@ func _initialize() -> void:
 			director.bloqueo = 0.0
 			if director.advertencia_activa:
 				director.mantener(true)
-			# Terminal del laboratorio: si no hay nada pendiente, solicita el siguiente
 			if estado.puede_solicitar():
 				estado.solicitar()
 			for e in director.eventos.duplicate():
@@ -864,8 +856,7 @@ func _initialize() -> void:
 					if e.real: director.reportar(e)
 					else: director.descartar(e)
 			if director.pitidos_activos(): director.pitidos_oidos()
-			if director.silueta_visible: director.detener_entidad()   # mira por la ventana: la entidad se detiene
-			# Con el dato a la vista, lo confirma al instante
+			if director.silueta_visible: director.detener_entidad()
 			var n: int = estado.confirmados
 			if n < estado.NUM_GLIFOS:
 				var id: String = estado.ORDEN_FRAGMENTOS[n]
@@ -891,14 +882,12 @@ func _initialize() -> void:
 		escena._mostrar_sala(sala)
 		await process_frame
 		comprobar(escena.sala_id == sala, "sala " + sala)
-	# Primer clic en las cámaras: texto que otorga el detector; al cerrarlo se abre el terminal. Después, directo.
 	escena._mostrar_sala("vigilancia")
 	await process_frame
 	comprobar(not estado.tiene_detector, "sin detector antes del primer clic en las cámaras")
 	escena._abrir_panel("camaras")
 	await process_frame
 	comprobar(estado.tiene_detector and escena._panel_abierto is PanelTexto, "primer clic en las cámaras: texto y detector conseguido")
-	# (PanelCamaras no compila bajo --script; el resto del flujo se prueba en prueba_camaras.tscn.)
 	escena._panel_abierto.queue_free()
 	escena._panel_abierto = null
 	root.get_node("Interfaz").set_panel_abierto(false)
@@ -910,7 +899,6 @@ func _initialize() -> void:
 		comprobar(escena._panel_abierto != null, "panel " + nombre)
 		escena._panel_abierto.cerrar()
 		await process_frame
-	# Terminal del laboratorio: selector de glifos (se prueba la lógica de la casilla activa).
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
 	estado.solicitar()
 	escena._abrir_panel("terminal_lab")
@@ -938,7 +926,6 @@ func _initialize() -> void:
 	director.bloqueo_lab = 0.0
 	escena._panel_abierto.cerrar()
 	await process_frame
-	# Glifo de recepción: limpio al principio; legible una vez esquivada la silueta.
 	escena._mostrar_sala("recepcion")
 	await process_frame
 	escena._funcion("pc_senal")
@@ -958,7 +945,6 @@ func _initialize() -> void:
 	comprobar(escena._panel_abierto != null, "leer el glifo abre su texto")
 	escena._panel_abierto.cerrar()
 	await process_frame
-	# Silueta en la ventana de Vigilancia y mancha en el pasillo
 	escena._mostrar_sala("habitacion_secreta")
 	await process_frame
 	escena._funcion("mesita")
@@ -986,13 +972,13 @@ func _initialize() -> void:
 	print("   hijos capa anomalías: ", escena._capa_anomalias.get_child_count(), " sala=", escena.sala_id, " vis=", director.silueta_visible)
 	comprobar(escena._capa_anomalias.get_child_count() == 1, "la entidad aparece en el fondo de Vigilancia (recortada al cristal)")
 	director.silueta_visible = false
-	estado.modo = 1   # pasillo con la sangre en modo 1 (en el modo 3 se invierte)
+	estado.modo = 1
 	director.fijas["mancha"] = true
 	escena._mostrar_sala("pasillo")
 	await process_frame
 	comprobar(escena._fondo_tr.texture == root.get_node("Recursos").fondo("pasillo_macabro"), "pasillo con la anomalía de la mancha: fondo macabro")
 	director.fijas.erase("mancha")
-	estado.modo = 1   # los fondos macabros de esta parte son los de los modos 1 y 2 (en el 3 se invierten)
+	estado.modo = 1
 	director.fijas["cuadro"] = true
 	escena._mostrar_sala("laboratorio")
 	await process_frame
@@ -1003,7 +989,6 @@ func _initialize() -> void:
 	escena._refrescar_anomalias()
 	comprobar(escena._fondo_tr.texture == rec.fondo("laboratorio"), "sin anomalía del cuadro: laboratorio normal")
 	comprobar(escena._cuadro_visual.texture == rec.sprite("cuadro"), "sin anomalía: cuadro normal")
-	# Vigilancia: fondo macabro mientras dura el parpadeo; oficina y pasillo de la sala 5: al pedir el 5.º glifo (viento)
 	escena._mostrar_sala("vigilancia")
 	await process_frame
 	comprobar(escena._fondo_tr.texture == rec.fondo("vigilancia"), "vigilancia normal sin parpadeo")
@@ -1024,7 +1009,6 @@ func _initialize() -> void:
 	director.silueta_visible = true
 	comprobar(director.macabro("recepcion") and director.macabro("recepcion_reverso") and director.macabro("ventana_recepcion"), "entidad activa: recepción, reverso y ventana macabros")
 	director.silueta_visible = false
-	# Modo 3: los fondos se invierten (macabros siempre, normales con la anomalía)
 	estado.modo = 3
 	comprobar(director.macabro("vigilancia") and director.macabro("laboratorio") and director.macabro("recepcion"), "modo 3: los fondos macabros están puestos sin anomalía")
 	comprobar(director.macabro("oficina") and director.macabro("pasillo_secreto"), "modo 3: oficina y pasillo macabros sin el viento")
@@ -1034,7 +1018,6 @@ func _initialize() -> void:
 	director.silueta_visible = true
 	comprobar(not director.macabro("recepcion") and not director.macabro("ventana_recepcion"), "modo 3: con la silueta, recepción y ventana normales")
 	director.silueta_visible = false
-	# Ordenador abierto: la silueta de la ventana no avanza (espera a la vista de la sala)
 	director.silueta_visible = true; director.entidad_fase = 1; director._silueta_restante = 0.5
 	director.ordenador_abierto = true
 	avanzar(1.0)
@@ -1053,7 +1036,7 @@ func _initialize() -> void:
 	print("== Entidad de la ventana de Vigilancia")
 	estado.modo = 1
 	estado.nueva_partida(); estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
-	estado.solicitados = 3   # glifo de la silueta ya pedido: velocidad y daño normales
+	estado.solicitados = 3
 	estado.fijar_compatibilidad(0.0)
 	estado.sala_actual = "vigilancia"
 	director.eventos.clear()
@@ -1109,7 +1092,7 @@ func _initialize() -> void:
 	director._process(0.1)
 	comprobar(director.parpadeo_ambiente > 0.0 and is_equal_approx(estado.compatibilidad, c_antes), "con Vigilancia cerrada solo hay parpadeo de ambiente, sin penalizar")
 	director.parpadeo_ambiente = 0.0
-	root.get_node("Transicion").ocupada = false   # las muertes simuladas antes dejan un cambio de escena sin terminar
+	root.get_node("Transicion").ocupada = false
 	var esc3 = load("res://escenas/escenario.tscn").instantiate()
 	root.add_child(esc3)
 	await process_frame
@@ -1211,7 +1194,6 @@ func _initialize() -> void:
 	director._rellenar_bolsa()
 	director._process(0.1)
 	comprobar(director.rondas_apagon == 0 and director.apagon_objetivo == 0, "sin 60 % ni segunda vida no cuentan rondas ni hay apagón armado")
-	# Modo 1 entre 60 y 80 %: cada 3 rondas
 	estado.fijar_compatibilidad(60.0)
 	director.advertencia_activa = false
 	director._rellenar_bolsa()
@@ -1268,7 +1250,6 @@ func _initialize() -> void:
 	comprobar(not director.apagon_activo(), "el apagón termina")
 	interfaz2._refrescar_senales()
 	comprobar(interfaz2.nivel_leds() == 6, "al volver la luz los LEDs vuelven a su nivel")
-	# Modo 2 (cada 2 rondas) y modo 3 (cada ronda, 2,5 s)
 	estado.modo = 2
 	estado.fijar_compatibilidad(70.0)
 	comprobar(director.rondas_para_apagon() == 2, "modo 2 entre 60 y 80 %: cada 2 rondas")
@@ -1349,7 +1330,6 @@ func _initialize() -> void:
 	estado.nueva_partida()
 	comprobar(estado.sangre_activa and not estado.mensaje_sangre_visto, "segunda partida tras una muerte: acusación activa")
 	comprobar(director.nombre_pasillo_macabro() == "pasillo_macabro", "modo 1 sin acusación: placas rasguñadas")
-	# modo 1: solo con la mancha y compatibilidad >= 80
 	estado.jugando = true
 	estado.fijar_compatibilidad(85.0)
 	director._acusacion("cuadro")
@@ -1364,7 +1344,6 @@ func _initialize() -> void:
 	comprobar(estado.mensaje_sangre_visto and estado.palabra_cuadro_visible, "modo 1: mancha + compatibilidad >= 80 % + muerte previa: sale")
 	comprobar(director.nombre_pasillo_macabro() == "pasillo_macabro_haces", "modo 1: SABES · LO · QUE · HACES")
 	comprobar(director.sprite_palabra_cuadro().ends_with("sangre_cuadro_aqui.png"), "modo 1: «aquí» en el cuadro")
-	# modo 2
 	estado.modo = 2
 	estado.nueva_partida()
 	estado.jugando = true
@@ -1373,7 +1352,6 @@ func _initialize() -> void:
 	comprobar(estado.mensaje_sangre_visto, "modo 2: misma condición")
 	comprobar(director.nombre_pasillo_macabro() == "pasillo_macabro_quieres", "modo 2: NO · HACES · LO · QUE")
 	comprobar(director.sprite_palabra_cuadro().ends_with("sangre_cuadro_quieres.png"), "modo 2: «quieres» en el cuadro")
-	# modo 3: carteles normales -> NO · ERES · QUIEN · CREES + «ser» a la vez -> SABES · LO · QUE · PASÓ con el 3.er glifo
 	estado.modo = 3
 	estado.nueva_partida()
 	estado.jugando = true

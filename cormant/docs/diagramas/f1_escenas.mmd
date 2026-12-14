@@ -1,0 +1,19 @@
+%%{init: {"flowchart": {"nodeSpacing": 70, "rankSpacing": 90, "curve": "basis"}}}%%
+flowchart TD
+    T["titulo.tscn<br/>menús + cielo de Casiopea"]
+    E["escenario.tscn<br/>única escena de juego"]
+    M["muerte.tscn<br/>pulso de 6 s"]
+    G["game_over.tscn"]
+    F["final.tscn<br/>documento y cierre"]
+    P["pantalla_final.tscn<br/>FIN DE LA DEMO"]
+
+    T -- "elegir modo 1, 2 o 3" --> E
+    E -- "1.ª muerte" --> M
+    M -- "habitación secreta" --> E
+    E -- "2.ª muerte" --> G
+    G -- "Reintentar" --> E
+    E -- "5 glifos aceptados" --> F
+    F --> P
+    P -- "Volver al menú" --> T
+    G -. "Volver al menú" .-> T
+    E -. "pausa: Volver al menú" .-> T

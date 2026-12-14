@@ -1,7 +1,5 @@
 extends SceneTree
-## Regresión: una muerte que ocurre dentro de un fundido (p. ej. durante un viaje entre salas) debe cargar la escena de muerte,
-## no quedarse parada con el juego bloqueado.
-## godot --headless --path . --script res://pruebas/prueba_muerte_transicion.gd
+
 
 func _initialize() -> void:
 	await process_frame

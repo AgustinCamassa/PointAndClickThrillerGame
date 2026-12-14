@@ -1,6 +1,6 @@
 Generadores de los assets provisionales (Python 3 + Pillow, numpy, scipy y ffmpeg).
   python3 exportar3d.py -> fondos (salas en perspectiva de punto de fuga central), cámaras CCTV y
-                           scripts/nucleo/zonas_fondos.gd (polígonos clicables, cuadro en la cámara del laboratorio)
+                           (OBSOLETO, NO EJECUTAR: regenera assets/fondos/*.png con los nombres de los fondos reales y los sobrescribiría; además escribía scripts/nucleo/zonas_fondos.gd, carpeta que ya no existe, hoy scripts/datos/; su ruta se deja sin actualizar a propósito para no sobrescribir las zonas escritas a mano)
   python3 exportar.py   -> la mancha y el cuadro provisionales en assets/sprites
   python3 audio.py      -> audio .ogg en assets/audio
   python3 sangre_mensajes.py (también) -> assets/sprites/menu_nueva_partida_mas.png (botón rojo «Nueva partida +» del menú de inicio)
@@ -19,9 +19,9 @@ FONDOS FOTORREALISTAS (actuales)
   python3 importar_detector.py <imagen> ../../assets/sprites/detector.png  -> detector 360x800 (voltea para antena a la derecha, LEDs apagados, LCD ampliado)
   python3 sprites_entidad.py                      -> assets/sprites/entidad_a.png (modos 1-2) y entidad_b.png (modo 3) desde fuentes/entidad_*_fuente.png (blanco->transparente, ojos conservados)
   python3 audio.py musica_modo3 entidad_acecho    -> musica_modo3.ogg (banda sonora del modo 3) y entidad_acecho.ogg (tensión de la entidad)
-  Las zonas clicables de estos fondos se escriben a mano en scripts/nucleo/zonas_fondos.gd (exportar3d.py ya no se usa para ellas).
+  Las zonas clicables de estos fondos se escriben a mano en scripts/datos/zonas_fondos.gd (exportar3d.py ya no se usa para ellas).
   python3 digitos.py                              -> assets/sprites/digitos.png (tira con los dígitos 0-9 para el PIN)
-  (Los glifos del puzzle del laboratorio no usan imágenes: son constelaciones dibujadas por código en scripts/nucleo/glifos.gd.)
+  (Los glifos del puzzle del laboratorio no usan imágenes: son constelaciones dibujadas por código en scripts/datos/glifos.gd.)
   python3 audio.py pitidos_4 ... pitidos_9        -> assets/audio/pitidos_N.ogg (CAM 3: N pitidos = N estrellas de la constelación)
   python3 constelaciones.py --escribir            -> regenera PUNTOS/LINEAS de las 6 constelaciones reales (4-9 estrellas) en glifos.gd
   python3 importar_macabros.py CARPETA_ORIGINALES  -> fondos <sala>_macabro, cam_1_macabro y los cuadros (alinea, gradúa el color y repinta monitores)

@@ -1,0 +1,34 @@
+flowchart TD
+    subgraph SOMBRA["Sombra: aviso y ocultarse"]
+        A["Modos 1 y 2: compatibilidad ≥ 60 %, aviso cada 20–30 s<br/>Modo 3: cada 4 anomalías, solo en Vigilancia"]
+        B["Luces, sonido y botón OCULTARSE"]
+        C{"¿Mantiene OCULTARSE el tiempo<br/>necesario antes de que acabe el aviso?"}
+        D["Sobrevive: pasó de largo"]
+        E{"¿Modo 1?"}
+        F["Suma 20 % y sigue"]
+        G{"¿La inmunidad absorbe el golpe?"}
+        H["Director.morir"]
+    end
+    subgraph ENTIDAD["Entidad de la ventana: fases 1, 2 y 3"]
+        I["La silueta avanza una fase cada pocos segundos<br/>solo si el jugador no mira por la ventana ni usa un ordenador"]
+        J{"¿La detiene con un clic<br/>en la ventana?"}
+        K["Detenida sin castigo"]
+        L{"Fase 3 agotada:<br/>¿ya ha habido una muerte?"}
+        M["Suma 40 % en la primera vida<br/>20 % en el rodaje del modo 1"]
+        N{"¿La inmunidad absorbe el golpe?"}
+        O["Cruza el cristal sin consecuencias"]
+    end
+    A --> B --> C
+    C -- sí --> D
+    C -- no --> E
+    E -- sí --> F
+    E -- no --> G
+    G -- no --> H
+    G -- sí --> D
+    I --> J
+    J -- sí --> K
+    J -- no --> L
+    L -- no --> M
+    L -- sí --> N
+    N -- no --> H
+    N -- sí --> O

@@ -1,6 +1,5 @@
 class_name VistaGlifo
 extends Control
-## Control que dibuja un glifo (constelación) con Glifos.dibujar; sirve para el terminal, los paneles y la ventana del pasillo.
 
 var glifo := "" :
 	set(v):
@@ -12,7 +11,7 @@ var grosor := 1.6
 var fondo := Color(0, 0, 0, 0)
 var textura_mancha: Texture2D = null
 var tinte_mancha := Color.WHITE
-var margen := 0.12      # fracción de la caja que se deja libre alrededor del dibujo
+var margen := 0.12
 
 
 static func crear(glifo_: String, tam: Vector2) -> VistaGlifo:

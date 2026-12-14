@@ -1,7 +1,4 @@
 extends SceneTree
-## Comprueba de verdad (no solo el estado) que el glifo resuelto se dibuja donde toca.
-## godot --headless --path . --script res://pruebas/prueba_glifos_visibles.gd -- <carpeta_salida>
-## Con xvfb-run hace capturas; sin pantalla, comprueba al menos el estado.
 
 var fallos := 0
 
@@ -20,7 +17,6 @@ func _initialize() -> void:
 	var director = root.get_node("Director")
 	var transicion = root.get_node("Transicion")
 	transicion.suprimir_cambios_escena = true
-	# Cada glifo, con los anteriores ya confirmados (el orden es obligatorio).
 	var rutas := ["mancha", "retrato", "sombra", "pitidos", "viento"]
 	for k in rutas.size():
 		estado.nueva_partida()
@@ -31,7 +27,7 @@ func _initialize() -> void:
 		director.bloqueo_lab = 0.0
 		for i in k:
 			estado.solicitar()
-			estado.revelar(rutas[i]) # ignorado si no armado; solo para dejar claro el estado
+			estado.revelar(rutas[i])
 			estado.confirmar(i, estado.glifos[i])
 		estado.solicitar()
 		var id: String = rutas[k]
@@ -49,7 +45,6 @@ func _initialize() -> void:
 			ev.real = true
 			director.reportar(ev)
 			comprobar(estado.glifo_visible(id), "tras reportar, el glifo queda revelado (lector: dato visible)")
-	# Dibujo real de la cámara del pasillo y del laboratorio con el glifo ya revelado.
 	estado.nueva_partida(); estado.modo = 1; estado.vigilancia_abierta = true; estado.tiene_tarjeta = true
 	estado.solicitar()
 	estado.revelar("mancha")

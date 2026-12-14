@@ -1,6 +1,4 @@
 extends Node
-## Prueba de las cámaras (necesita las clases y autoloads reales): se ejecuta como ESCENA:
-##   godot --headless --path . res://pruebas/prueba_camaras.tscn
 
 var fallos := 0
 

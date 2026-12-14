@@ -1,11 +1,14 @@
 extends SceneTree
-## Flujo completo de muertes: partida -> 1ª muerte (habitación secreta) -> 2ª muerte (game over).
+
 var fallos := 0
+
+
 func comprobar(c: bool, t: String) -> void:
 	if c: print("  ok  ", t)
 	else:
 		fallos += 1
 		print("  FALLO  ", t)
+
 
 func _initialize() -> void:
 	await process_frame
@@ -17,7 +20,7 @@ func _initialize() -> void:
 	current_scene = titulo
 	await process_frame
 	comprobar(not estado.invulnerable, "el título apaga los trucos")
-	titulo._nueva_partida(1)
+	titulo._iniciar(1)
 	await create_timer(2.5).timeout
 	comprobar(current_scene != null and current_scene.name == "Escenario", "Nueva partida lleva al escenario")
 	comprobar(estado.sala_actual == "recepcion", "empieza en la recepción")

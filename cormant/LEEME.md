@@ -1,16 +1,21 @@
 # Cormant · demo (código y mecánicas)
 
-Godot **4.7.2 estable** (GL Compatibility), GDScript, todo en español. Abre la carpeta y pulsa F5. Sin shaders. **El código de las últimas entregas no se ha podido ejecutar (no había Godot): al abrirlo, lanza las pruebas de «Pruebas».**
+Godot **4.7.2 estable** (GL Compatibility), GDScript, todo en español. Abre la carpeta y pulsa F5. Sin shaders. **El código de las últimas entregas, incluida la reorganización de carpetas y la limpieza de comentarios, no se ha podido ejecutar (no había Godot): al abrirlo, borra la carpeta `.godot/` para que reimporte y lanza las pruebas de «Pruebas».** Hay una copia anterior a la reorganización en `cormant_parte1_codigo_ANTES_refactor.zip`.
 
 ## Estructura
-- `scripts/nucleo/` · autoloads: `estado_juego` (compatibilidad, tiempo, tramos, glifos, modos, PIN, progreso), `director_eventos` (bolsa de anomalías, penalizaciones, entidad, sombra, apagón), `interfaz` (HUD, detector, libreta, pausa), `sonido`, `transicion`, `recursos`. Datos: `datos_salas` (salas y hotspots), `zonas_fondos` (polígonos a mano), `textos` (**todos los textos**), `glifos` (constelaciones), `digitos`, `filtro_rojo`.
-- `scripts/mundo/` · `escenario` (sala + zonas + acciones), `alicia`, `vista_camara`, `vista_glifo` y los paneles (`panel_base`, `_camaras`, `_ventana`, `_cuadro`, `_terminal_lab`, `_texto`, `_glifo`, `_correo`, `_pin`, `_sesion`).
-- `scripts/escenas/` · título, muerte, game over, final, pantalla final, cielo de Casiopea.
+- `scripts/autoloads/` · los seis singletons, en este orden de carga: `recursos`, `estado_juego` (compatibilidad, tiempo, tramos, glifos, modos, PIN, progreso), `sonido`, `transicion`, `director_eventos` (bolsa de anomalías, penalizaciones, entidad, sombra, apagón, muertes) e `interfaz` (HUD, detector, libreta, pausa).
+- `scripts/datos/` · contenido sin lógica: `datos_salas` (salas y hotspots), `zonas_fondos` (polígonos a mano), `textos` (**todos los textos**) y `glifos` (constelaciones).
+- `scripts/mundo/` · `escenario` (sala + zonas + acciones), `alicia`, `vista_camara`, `vista_glifo`, `zona_poligono` y `grieta`.
+- `scripts/paneles/` · ventanas modales: `panel_base` (clase base), `_camaras`, `_ventana`, `_cuadro`, `_terminal_lab`, `_texto`, `_glifo`, `_correo`, `_pin`, `_sesion`.
+- `scripts/pantallas/` · título, muerte, game over, final y pantalla final.
+- `scripts/utilidades/` · piezas reutilizables: `digitos`, `filtro_rojo`, `constelacion` (cielo de Casiopea) y `texto_tachado`.
+- `escenas/` · seis escenas `.tscn`, cada una con un solo nodo raíz y su script; la interfaz se construye por código.
+- `docs/DOCUMENTACION.md` · **documentación técnica completa**: qué hace cada función, relación entre archivos y carpetas, funcionamiento integral y mapa de flujo (diagramas en `docs/diagramas/`). Los scripts no llevan comentarios: la explicación está ahí.
 - `pruebas/` · pruebas sin pantalla. `herramientas/arte_y_audio/` · generadores Python (ver su `LEEME.txt`).
 
 ## Textos (una sola fuente)
-Todo texto que ve el jugador está en `scripts/nucleo/textos.gd` como constante (`Textos.NOMBRE`). Los largos (documentos, notas, correo, flashback) están arriba; el resto, al final del archivo bajo «Textos movidos aquí…», con prefijo: `SALA_` (objetos y salas), `EVENTO_` (avisos del terminal y anomalías), `ESC_`, `PANEL_`, `TERMINAL_`, `MENU_`, `FINAL_`, `UI_`, `MODO_`, `GLIFO_`. Para traducir basta ese archivo (+ imágenes con texto, ver Assets).
-- Plantillas con variables (`%d`, `%s`): `CUADERNO_PLANTILLA`, `INFORME_BUENO`, `MODO_DESBLOQUEADO`, `TERMINAL_GLIFO_INCORRECTO_SECUENCIA_…`, `UI_CAM3_PITIDOS_S`, `UI_DATO_VISIBLE_S`. Al traducir hay que revisar el orden de las palabras.
+Todo texto que ve el jugador está en `scripts/datos/textos.gd` como constante (`Textos.NOMBRE`), con prefijo: `SALA_` (objetos y salas), `EVENTO_` (avisos del terminal y anomalías), `ESC_`, `PANEL_`, `TERMINAL_`, `MENU_`, `FINAL_`, `UI_`, `MODO_`, `GLIFO_`. Para traducir basta ese archivo (+ imágenes con texto, ver Assets).
+- Plantillas con variables (`%d`, `%s`): `CUADERNO_PLANTILLA`, `INFORME_BUENO`, `MODO_DESBLOQUEADO`, `TERMINAL_GLIFO_INCORRECTO_SECUENCIA_…`, `UI_CAM3_PITIDOS_S`, `UI_DATO_VISIBLE_S`, `UI_OBJETIVO_BUSCAR_GLIFO`, `UI_OBJETIVO_SOLICITAR_GLIFO`, `CAM_TERMINAL_BLOQUEADO`, `CAM_BOTON`, `ESC_FONDO_PROVISIONAL`. Hay además cuatro funciones auxiliares: `cuaderno`, `nota_tecnico`, `tapar` y `documento`. Al traducir hay que revisar el orden de las palabras.
 - Texto acoplado a lógica: el terminal del laboratorio compara `TERMINAL_BLOQUEADO`, `TERMINAL_CONFIRMADO`, `TERMINAL_EN_ESPERA` y el prefijo `TERMINAL_GLIFO_INCORRECTO`. Cambiarlos todos a la vez.
 - Los ids internos conservan nombres antiguos (`ficha_14b`, `FICHA_14B`: es la ficha del caso 10-B).
 
@@ -52,7 +57,7 @@ Todo texto que ve el jugador está en `scripts/nucleo/textos.gd` como constante 
 ## Assets y herramientas
 - `assets/fondos/` 1280×720: fondos fotorrealistas del autor (retocados con `importar_fondos.py`), versiones `_macabro` y `_apagon`, cámaras `cam_*`, `ventana_*`, `titulo*`, `pasillo_macabro_*` (acusaciones). `assets/sprites/` (detector, entidad_a/b, Alicia, sangre, dígitos, cuadros). `assets/audio/` (.ogg sintetizados con `audio.py`).
 - Imágenes con texto: placas del pasillo (`placas_pasillo.py`), cartel del título, palabras de sangre, «Nueva partida +» rojo, «Sabes quién soy...». Ninguna lleva «14-B» (se borró de los generadores antiguos).
-- Scripts Python antiguos (`exportar3d.py`, `salas3d.py`, `escenas*.py`) son de los fondos provisionales y ya no generan nada que use el juego.
+- Scripts Python antiguos (`exportar3d.py`, `salas3d.py`, `escenas*.py`) son de los fondos provisionales y ya no generan nada que use el juego. **No ejecutar `exportar3d.py`**: sobrescribiría `assets/fondos/` con salas provisionales.
 - Zonas clicables: a mano en `zonas_fondos.gd` (los fondos macabros de recepción, vigilancia y laboratorio tienen zonas propias).
 - Tráiler maqueta (no es gameplay): `herramientas/trailer/trailer.py`.
 
@@ -64,13 +69,14 @@ godot --headless --path . pruebas/prueba_camaras.tscn
 xvfb-run -a godot --path . --script res://pruebas/prueba_azar.gd        # bot aleatorio: sin SCRIPT ERROR
 xvfb-run -a godot --path . --rendering-driver opengl3 --script res://pruebas/capturas.gd -- /carpeta
 ```
-Falla de forma intermitente (anterior a todo lo reciente) la comprobación «nunca el mismo tipo dos veces seguidas» de la bolsa.
+Falla de forma intermitente (anterior a todo lo reciente) la comprobación «nunca el mismo tipo dos veces seguidas» de la bolsa. Qué comprueba cada prueba y cómo lanzar las demás (`prueba_muerte_transicion`, `prueba_glifos_visibles`, `capturas_macabro`): `docs/DOCUMENTACION.md`, Parte 6. En la reorganización se corrigió `prueba_muerte.gd`, que llamaba a un método inexistente (`titulo._nueva_partida`).
 
 ## Atajos de desarrollo (solo al ejecutar desde el editor)
 G invulnerabilidad · F +20 % · F1 panel · F2 fuerza señal · F3 +10 % · H congela el director · K simula la partida real hasta el final · L (título) supera el siguiente modo.
 
 ## Pendiente
-- **Verificar en Godot** todo lo reciente: unificación de textos (`Textos.*`), inicio de sesión, hoja de la CAM 3 con subtítulo, Volver en la recepción, flashback y menús del título, fondo del título con interferencia.
+- **Verificar en Godot la reorganización** (carpetas nuevas, comentarios eliminados, miembros reordenados): borrar `.godot/`, abrir, pasar las pruebas y jugar una partida. Sin cambios de lógica; si algo falla, comparar con `cormant_parte1_codigo_ANTES_refactor.zip`.
+- **Verificar en Godot** todo lo reciente: unificación de textos (`Textos.*`), inicio de sesión, hoja de la CAM 3 con subtítulo, Volver en la recepción, flashback y menús del título, fondo del título con interferencia. Cartel del título: capas del edificio con `STRETCH_SCALE` y filtro lineal explícitos, y desplazamiento de la interferencia en píxeles enteros (antes decimales, que difuminan). Si sigue borroso, indicar el tamaño de la ventana: con ventana mayor de 1280×720 el escalado suaviza cualquier imagen.
 - Doblaje en inglés: no coincide con el español (modo 2: «No haces lo que quieres» ≠ «The one acting isn't you»; frase oculta AQUÍ QUIERES SER ≠ HERE YOU THINK; en el modo 3 el español pone «ser» en el cuadro y el inglés «think»).
 - Textos de las historias de los glifos (`GLIFO_*`) provisionales. Cifras del documento final ya cerradas (1/4/2).
 - Dudas de historia abiertas a propósito: quién es la entidad, el N01 sin caso, serie alfa/beta/«GAMMA».

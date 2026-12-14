@@ -1,0 +1,16 @@
+flowchart TD
+    A["Cada fotograma con la partida en marcha"]
+    B{"¿Vigilancia abierta<br/>con el PIN?"}
+    C["Director: solo parpadeo de ambiente<br/>cada 25–45 s<br/>EstadoJuego: reloj parado"]
+    D["EstadoJuego: suma tiempo, caducan los glifos revelados<br/>y fija el tramo a los 45, 180 y 360 s"]
+    E["Director: apagón, bloqueos, viento,<br/>glifo de recepción, silueta, pitidos, parpadeo"]
+    F["Director: caduca o resuelve las anomalías activas"]
+    G["Director: genera una anomalía nueva<br/>según tramo, bolsa y límites"]
+    H["Director: sombra, pasos y entidad"]
+    I{"¿Compatibilidad ≥ 100 %?"}
+    J["Director.morir"]
+    A --> B
+    B -- no --> C
+    B -- sí --> D --> E --> F --> G --> H --> I
+    I -- no --> A
+    I -- sí --> J
