@@ -215,7 +215,7 @@ func _dibujar_cuadro(macabro: bool) -> void:
 		draw_rect(Rect2(-ancho / 2.0, -alto / 2.0, ancho, alto), Color(0.55, 0.5, 0.4))
 		draw_rect(Rect2(-ancho / 2.0 + 8, -alto / 2.0 + 8, ancho - 16, alto - 16), Color(0.2, 0.2, 0.25))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if EstadoJuego.glifo_visible("retrato") and not macabro:
+	if EstadoJuego.glifo_visible("retrato") and macabro == Director.invertido():
 		var c := _centro_cuadro()
 		Glifos.dibujar(self, EstadoJuego.glifo_de("retrato"), Rect2(c.x - ancho * 0.36, c.y - alto * 0.36, ancho * 0.72, alto * 0.72),
 			Color(0.7, 1.0, 0.75, 0.9), maxf(2.0, ancho * 0.02), 1.5)
@@ -231,14 +231,15 @@ func _dibujar_pasillo(fuente: Font) -> void:
 	var d: Dictionary = ZonasFondos.CAMARAS.get("2", {})
 	var ancho: float = size.x * d.get("mancha_ancho", 0.14)
 	var centro := _centro_mancha()
-	if Director.mancha_en_camara():
+	var en_camara := Director.mancha_en_camara()
+	if en_camara:
 		var nombre_mancha := Director.nombre_pasillo_macabro()
 		var fondo_mancha := Recursos.fondo(nombre_mancha)
 		if fondo_mancha != null:
 			draw_texture_rect(_en_verde(fondo_mancha, nombre_mancha), Rect2(Vector2.ZERO, size), false)
-		if Director.evento_de("mancha") != null and int(_t * 3.0) % 2 == 0:
-			_marca_aviso(fuente, centro + Vector2(ancho * 0.6, -size.y * 0.12))
-	elif EstadoJuego.glifo_visible("mancha"):
+	if Director.evento_de("mancha") != null and int(_t * 3.0) % 2 == 0:
+		_marca_aviso(fuente, centro + Vector2(ancho * 0.6, -size.y * 0.12))
+	if EstadoJuego.glifo_visible("mancha") and en_camara == Director.invertido():
 		var lado := ancho * 1.05
 		Glifos.dibujar(self, EstadoJuego.glifo_de("mancha"), Rect2(centro.x - lado / 2.0, centro.y - lado * 0.85, lado, lado),
 			Color(0.85, 1.0, 0.9, 1.0), maxf(4.0, ancho * 0.035), maxf(3.0, ancho * 0.03))

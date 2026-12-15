@@ -563,6 +563,7 @@ func _initialize() -> void:
 	comprobar(director.bolsa[0] == "voz" and director.bolsa[2] == "mancha", "pedir un glifo no toca el resto de la bolsa")
 	director.bolsa = ["cuadro", "voz", "pitidos"]
 	director.fijas.clear()
+	estado.confirmados = 2
 	estado.solicitados = 3
 	director._rellenar_bolsa()
 	comprobar(director.bolsa.find("silueta") != 0, "al rellenar la bolsa tampoco sale primera")
@@ -1100,7 +1101,10 @@ func _initialize() -> void:
 	await process_frame
 	esc3._funcion("pc_correo")
 	await process_frame
-	comprobar(esc3._panel_abierto != null and esc3._panel_abierto.get_script().get_global_name() == "PanelCorreo", "el ordenador de la recepción abre el correo")
+	comprobar(esc3._panel_abierto != null and esc3._panel_abierto.get_script().get_global_name() == "PanelSesion", "el ordenador de la recepción pide iniciar sesión la primera vez")
+	esc3._panel_abierto._al_pulsar()
+	await process_frame
+	comprobar(esc3._panel_abierto != null and esc3._panel_abierto.get_script().get_global_name() == "PanelCorreo", "tras iniciar sesión abre el correo")
 	esc3._panel_abierto.cerrar()
 	await process_frame
 	esc3._mostrar_sala("pasillo")
@@ -1356,16 +1360,19 @@ func _initialize() -> void:
 	estado.nueva_partida()
 	estado.jugando = true
 	comprobar(not estado.palabra_cuadro_visible and not estado.mensaje_sangre_visto, "modo 3: aún no ha salido nada")
-	comprobar(director.nombre_pasillo_macabro() == "pasillo_macabro_m3_previo", "modo 3: carteles normales hasta la primera frase")
-	director._acusacion("cuadro")
-	comprobar(estado.mensaje_sangre_visto and estado.palabra_cuadro_visible, "modo 3: con cualquier primera anomalía; palabra y placas a la vez")
+	comprobar(director.nombre_pasillo_macabro() == "pasillo_macabro_m3_previo", "modo 3: carteles rasguñados antes del 3.er glifo")
+	estado.solicitar()
+	comprobar(not estado.mensaje_sangre_visto and not estado.palabra_cuadro_visible, "modo 3: al pedir el 1.er glifo aún no aparece")
+	estado.confirmar(0, estado.glifos[0])
+	estado.solicitar()
+	estado.confirmar(1, estado.glifos[1])
+	estado.solicitar()
+	comprobar(estado.mensaje_sangre_visto and estado.palabra_cuadro_visible, "modo 3: al pedir el 3.er glifo salen palabra y placas a la vez")
 	comprobar(director.nombre_pasillo_macabro() == "pasillo_macabro_m3_eres", "modo 3: NO · ERES · QUIEN · CREES")
 	comprobar(director.sprite_palabra_cuadro().ends_with("sangre_cuadro_ser.png"), "modo 3: «ser» en el cuadro")
-	estado.solicitados = 3
-	comprobar(director.nombre_pasillo_macabro() == "pasillo_macabro_m3", "modo 3: con el 3.er glifo, SABES · LO · QUE · PASÓ")
-	estado.solicitados = 0
+	var rec_fondos = root.get_node("Recursos")
 	for n in ["pasillo_macabro", "pasillo_macabro_m3", "pasillo_macabro_m3_previo", "pasillo_macabro_haces", "pasillo_macabro_quieres", "pasillo_macabro_m3_eres"]:
-		comprobar(Recursos.fondo(n) != null, "existe el fondo %s" % n)
+		comprobar(rec_fondos.fondo(n) != null, "existe el fondo %s" % n)
 	estado.muertes_previas = 0
 	estado.guardar_progreso()
 	estado.modo = 1

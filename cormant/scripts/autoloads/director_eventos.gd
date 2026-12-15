@@ -607,7 +607,7 @@ func _actualizar_eventos(delta: float) -> void:
 func _al_cambiar_tramo(tramo: int) -> void:
 	if tramo == 1:
 		proximo = 8.0
-	desde_ultimo = 0.0
+		desde_ultimo = 0.0
 	Sonido.detener_bucle("ambiente_tramo_%d" % (tramo - 1))
 	if tramo > 0:
 		Sonido.bucle("ambiente_tramo_%d" % tramo)
@@ -627,7 +627,10 @@ func _actualizar_generacion(delta: float) -> void:
 	if desde_ultimo < MINIMO_ENTRE_EVENTOS or _activos_total() >= maximo_activos():
 		proximo = 1.0
 		return
-	var tipo := _elegir_tipo()
+	var tipo := _elegir_tipo(true)
+	if tipo == "" and not bolsa.is_empty():
+		_rellenar_bolsa()
+		tipo = _elegir_tipo(true)
 	if tipo == "":
 		proximo = 5.0
 		return
@@ -636,14 +639,10 @@ func _actualizar_generacion(delta: float) -> void:
 
 
 func _forzar_anomalia() -> void:
-	var tipo := _elegir_tipo()
+	var tipo := _elegir_tipo(true)
 	if tipo == "":
-		bolsa.clear()
-		tipo = _elegir_tipo()
-	var intentos := 0
-	while tipo == ultimo_tipo and tipo != "parpadeo" and tipo != "" and intentos < 6:
-		tipo = _elegir_tipo()
-		intentos += 1
+		_rellenar_bolsa()
+		tipo = _elegir_tipo(true)
 	if tipo == "":
 		tipo = "parpadeo"
 	_crear(tipo)
@@ -694,35 +693,39 @@ func _rellenar_bolsa() -> void:
 	_iniciar_ronda_apagon()
 
 
-func _elegir_tipo() -> String:
+func _tipo_elegible(t: String) -> bool:
+	if EstadoJuego.sala_actual == "habitacion_secreta" and t != "parpadeo":
+		return false
+	if fijas.has(t) and not RECURRENTES.has(t):
+		return false
+	match t:
+		"silueta":
+			return not (entidades_pausadas or silueta_visible or advertencia_activa or apagon_activo() or apagon_aviso > 0.0 or EstadoJuego.sala_actual != "vigilancia")
+		"pitidos", "voz":
+			return not (pitidos_activos() or evento_de("voz") != null)
+		"parpadeo":
+			return not (parpadeo_pendiente or parpadeo_restante > 0.0 or EstadoJuego.tramo < 2 or desde_parpadeo < MINIMO_ENTRE_PARPADEOS)
+		_:
+			return evento_de(t) == null
+
+
+func _elegir_tipo(evitar_ultimo := false) -> String:
 	if bolsa.is_empty():
 		_rellenar_bolsa()
-	var en_habitacion: bool = EstadoJuego.sala_actual == "habitacion_secreta"
 	for i in bolsa.size():
 		var t: String = bolsa[i]
-		if en_habitacion and t != "parpadeo":
-			continue
-		if fijas.has(t) and not RECURRENTES.has(t):
-			continue
-		match t:
-			"silueta":
-				if entidades_pausadas or silueta_visible or advertencia_activa or apagon_activo() or apagon_aviso > 0.0 or EstadoJuego.sala_actual != "vigilancia":
-					continue
-			"pitidos":
-				if pitidos_activos() or evento_de("voz") != null:
-					continue
-			"voz":
-				if pitidos_activos() or evento_de("voz") != null:
-					continue
-			"parpadeo":
-				if parpadeo_pendiente or parpadeo_restante > 0.0 or EstadoJuego.tramo < 2 or desde_parpadeo < MINIMO_ENTRE_PARPADEOS:
-					continue
-			_:
-				if evento_de(t) != null:
-					continue
-		bolsa.remove_at(i)
-		_anomalia_sacada()
-		return t
+		if (t == "parpadeo" or t != ultimo_tipo) and _tipo_elegible(t):
+			bolsa.remove_at(i)
+			_anomalia_sacada()
+			return t
+	if evitar_ultimo:
+		return ""
+	for i in bolsa.size():
+		var t: String = bolsa[i]
+		if _tipo_elegible(t):
+			bolsa.remove_at(i)
+			_anomalia_sacada()
+			return t
 	return ""
 
 
